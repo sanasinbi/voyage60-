@@ -1,4 +1,4 @@
-config/db.php
+
 assets/uploads/justificatifs/*
 !assets/uploads/justificatifs/.gitkeep
 vendor/
