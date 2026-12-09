@@ -32,12 +32,14 @@ class ClientController
     }
 
     public function create()
-    {
-        $this->client->ajouterClient($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel']);
+{
+    $this->client->ajouterClient(
+        $_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel'], $_POST['date_naissance'] ?? null
+    );
 
-        header('Location: /');
-        exit;
-    }
+    header('Location: /');
+    exit;
+}
 
     public function login()
     {

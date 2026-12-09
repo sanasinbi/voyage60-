@@ -12,10 +12,10 @@ if (!empty($_SESSION['erreur'])) {
     <form action="controllers/AuthController.php" method="POST">
 
         <label>email</label>
-        <input type="email" name="email"><br>
+        <input type="email" name="email" required><br>
 
         <label>password</label>
-        <input type="password" name="mdp"><br>
+        <input type="password" name="mdp" required><br>
 
         <input type="hidden" name="action" value="login"><br>
         <input type="submit" value="valider"><br>

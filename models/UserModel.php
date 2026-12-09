@@ -15,20 +15,26 @@ class Utilisateur
     }
 
     // Ajoute un utilisateur avec le rôle de la classe
-    protected function ajouter($nom, $prenom, $email, $mdp, $tel)
+    protected function ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
     {
         // password_hash : mot de passe crypté (impossible à relire)
         $hashPassword = password_hash($mdp, PASSWORD_DEFAULT);
 
+        // Une date vide devient NULL (sinon MySQL refuse '')
+        if ($date_naissance === '') {
+            $date_naissance = null;
+        }
+
         $req = $this->bdd->prepare(
-            "INSERT INTO utilisateur (nom, prenom, email, mdp, tel, id_role)
-             VALUES (:nom, :prenom, :email, :mdp, :tel, :id_role)"
+            "INSERT INTO utilisateur (nom, prenom, email, mdp, tel, date_naissance, id_role)
+             VALUES (:nom, :prenom, :email, :mdp, :tel, :date_naissance, :id_role)"
         );
         $req->bindParam(':nom', $nom);
         $req->bindParam(':prenom', $prenom);
         $req->bindParam(':email', $email);
         $req->bindParam(':mdp', $hashPassword);
         $req->bindParam(':tel', $tel);
+        $req->bindParam(':date_naissance', $date_naissance);
         $req->bindParam(':id_role', $this->idRole);
 
         return $req->execute();
@@ -65,9 +71,9 @@ class Client extends Utilisateur
         parent::__construct($bdd, 3);
     }
 
-    public function ajouterClient($nom, $prenom, $email, $mdp, $tel)
+    public function ajouterClient($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
     {
-        return $this->ajouter($nom, $prenom, $email, $mdp, $tel);
+        return $this->ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance);
     }
 }
 
@@ -81,9 +87,9 @@ class Guide extends Utilisateur
         parent::__construct($bdd, 2);
     }
 
-    public function ajouterGuide($nom, $prenom, $email, $mdp, $tel)
+    public function ajouterGuide($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
     {
-        return $this->ajouter($nom, $prenom, $email, $mdp, $tel);
+        return $this->ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance);
     }
 }
 
@@ -97,8 +103,8 @@ class Admin extends Utilisateur
         parent::__construct($bdd, 1);
     }
 
-    public function ajouterAdmin($nom, $prenom, $email, $mdp, $tel)
+    public function ajouterAdmin($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
     {
-        return $this->ajouter($nom, $prenom, $email, $mdp, $tel);
+        return $this->ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance);
     }
 }
