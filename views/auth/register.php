@@ -17,7 +17,7 @@
     <input type="password" name="mdp" required><br>
 
     <label>date de naissance</label>
-<input type="date" name="date_naissance" required max="<?= date('Y-m-d') ?>"><br>
+<input type="date" name="date_naissance" max="<?= date('Y-m-d') ?>" required><br>
 
     <label>téléphone</label>
     <input type="tel" name="tel" pattern="[0-9+\-\s()]{7,15}" placeholder="06-12-34-57-89" maxlength="15" required><br>

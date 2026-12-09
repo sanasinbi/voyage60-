@@ -9,8 +9,8 @@ class Database
     // Réglages de la base (à changer ici seulement)
     private const DB_HOST = 'localhost';
     private const DB_NAME = 'voyage60';
-    private const DB_USER = 'root';   // XAMPP : root
-    private const DB_PASS = 'root';       // XAMPP : vide (MAMP : 'root')
+    private const DB_USER = 'root';
+    private const DB_PASS = '';
 
     // Ici on garde la connexion. Au début elle est vide (null).
     private static ?PDO $instance = null;

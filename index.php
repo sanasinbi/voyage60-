@@ -34,11 +34,11 @@ switch ($page) {
     include('views/userlist.php');
     break;
 
-    case 'deconnexion':
-        session_destroy();
-        header('Location: /');
-        exit();
-    break;
+    //case 'deconnexion':
+        //session_destroy();
+        //header('Location: /');
+        //exit();
+    //break;
     
     default:
         include('views/client/accueil.php');

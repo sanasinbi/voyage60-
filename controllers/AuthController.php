@@ -16,7 +16,7 @@ class AuthController
     public function register()
     {
         $client = new Client($this->bdd);
-        $client->ajouterClient($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel']);
+        $client->ajouterClient($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel'], $_POST['date_naissance']);
 
         header('Location: /');
         exit;
