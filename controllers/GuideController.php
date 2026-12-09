@@ -2,7 +2,7 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 include('../models/UserModel.php');
-include('../config/bdd.php');
+include('../config  /bdd.php');
 
 
 if (isset($_POST['action'])) {

@@ -1,3 +1,4 @@
+<?php
 const DB_HOST = 'localhost';
 const DB_NAME = 'voyage60';
 const DB_USER = 'root';   // XAMPP : root par défaut
@@ -22,3 +23,4 @@ function getDB(): bdd
     }
     return $bdd;
 }
+?>
