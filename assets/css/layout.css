@@ -1,0 +1,221 @@
+/* ============================================================
+   layout.css : Header & Footer (Agence60+)
+   ============================================================ */
+
+/* --- HEADER --- */
+.site-header {
+    background-color: var(--bordeaux, #800020);
+    color: #ffffff;
+    border-bottom: 4px solid var(--or, #D4AF37);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 80px;
+    padding: 0.75rem 1.25rem;
+}
+
+.brand-logo {
+    color: var(--or, #D4AF37);
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nav-list {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 500;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-link:hover {
+    color: var(--or, #D4AF37);
+    border-bottom-color: var(--or, #D4AF37);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.btn-header {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 22px;
+    min-height: 48px;
+    background-color: var(--or, #D4AF37);
+    color: var(--texte, #2C3E50);
+    font-weight: 700;
+    font-size: 18px;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.btn-header:hover {
+    background-color: #ffffff;
+    color: var(--bordeaux, #800020);
+}
+
+/* --- FOOTER (Maquette Figma Agence60+) --- */
+.site-footer {
+    background-color: var(--bordeaux, #800020);
+    color: #ffffff;
+    margin-top: 4rem;
+    padding-top: 3.5rem;
+    padding-bottom: 2rem;
+}
+
+.footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 3rem;
+    padding-bottom: 3rem;
+}
+
+.footer-brand-col {
+    max-width: 320px;
+}
+
+.footer-logo {
+    display: inline-block;
+    color: var(--or, #D4AF37);
+    font-size: 2rem;
+    font-weight: 700;
+    text-decoration: none;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+}
+
+.footer-vision {
+    margin: 0 0 1.5rem;
+    font-size: 18px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.social-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--or, #D4AF37);
+    color: var(--bordeaux, #800020);
+    text-decoration: none;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.social-circle:hover {
+    background-color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.footer-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    gap: 2.5rem;
+    flex: 1;
+    max-width: 720px;
+}
+
+.footer-titre {
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 0 1.1rem;
+}
+
+.footer-liens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.footer-liens li {
+    margin-bottom: 0.7rem;
+}
+
+.footer-liens a {
+    color: rgba(255, 255, 255, 0.88);
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.footer-liens a:hover {
+    color: var(--or, #D4AF37);
+    text-decoration: underline;
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-top: 1.5rem;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.footer-copy {
+    margin: 0;
+}
+
+.footer-legal {
+    display: flex;
+    gap: 2rem;
+}
+
+.footer-legal a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+}
+
+.footer-legal a:hover {
+    color: var(--or, #D4AF37);
+    text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+    .footer-top {
+        flex-direction: column;
+        gap: 2.5rem;
+    }
+
+    .footer-brand-col,
+    .footer-cols {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .footer-cols {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+}
