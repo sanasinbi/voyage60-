@@ -9,7 +9,7 @@ if (!empty($_SESSION['erreur'])) {
 <div>
     <h1>Login</h1>
 
-    <form action="controllers/ClientController.php" method="POST">
+    <form action="controllers/AuthController.php" method="POST">
 
         <label>email</label>
         <input type="email" name="email"><br>

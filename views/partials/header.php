@@ -19,7 +19,7 @@
         <li class="nav-item">
           <a class="nav-link active" aria-current="page" href="index.php?page=accueil">Accueil</a>
           </li>
-        <?php if (empty($_SESSION['user'])) { ?>
+        <?php if (empty($_SESSION['client'])) { ?>
     
     <li class="nav-item">
         <a class="nav-link" href="index.php?page=login">Login</a>
@@ -29,7 +29,7 @@
     </li>
 <?php } else { ?>
     <li class="nav-item">
-        <a class="nav-link" href="index.php?page=deconnexion">Déconnexion</a>
+        <a class="nav-link" href="/controllers/AuthController.php?action=logout">Déconnexion</>
     </li>
 <?php } ?>
       </ul>
