@@ -37,7 +37,7 @@ class GuideController
         $this->guide->ajouterGuide($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel']);
 
 
-        header('Location:http://127.0.0.1/voyage60-/');
+        header('Location: /');
     }
 
     public function login()
@@ -48,7 +48,7 @@ class GuideController
             session_start();
             $_SESSION['guide'] = $guide;
 
-            header('Location:http://127.0.0.1/voyage60-/');
+            header('Location: /');
         }
     }
 }

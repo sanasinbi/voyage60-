@@ -1,8 +1,8 @@
 <?php
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
-include('../models/UserModel.php');
-include('../config/bdd.php');
+require_once('../models/UserModel.php');
+require_once('../config/bdd.php');
 
 
 if (isset($_POST['action'])) {
@@ -15,43 +15,45 @@ if (isset($_POST['action'])) {
 
         case 'login':
             $ClientController->login();
-            break;    
-        
+            break;
+
         default:
-            # code...
             break;
     }
 }
 
 class ClientController
 {
-
     private $client;
 
     function __construct($bdd)
     {
-        $this->client = new client($bdd);
+        $this->client = new Client($bdd);
     }
 
     public function create()
     {
         $this->client->ajouterClient($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel']);
 
-
-        header('Location:http://127.0.0.1/voyage60-/');
+        header('Location: /');
+        exit;
     }
 
     public function login()
     {
         $client = $this->client->checkLogin($_POST['email'], $_POST['mdp']);
 
-        if ($client) {
-            session_start();
-            $_SESSION['client'] = $client;
+        session_start();
 
-            header('Location:http://127.0.0.1/voyage60-/');
+        if ($client) {
+            // Connexion réussie : on garde le client en session
+            $_SESSION['client'] = $client;
+            header('Location: /');
+        } else {
+            // Échec : on garde un message et on revient sur la page du formulaire
+            $_SESSION['erreur'] = "Email ou mot de passe incorrect.";
+            header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/'));
         }
+        exit;
     }
 }
-
-?>

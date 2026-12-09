@@ -38,7 +38,7 @@ class AdminController
         $this->admin->ajouterAdmin($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel']);
 
 
-        header('Location:http://127.0.0.1/voyage60-/');
+        header('Location: /');
     }
 
     public function login()
@@ -49,7 +49,7 @@ class AdminController
             session_start();
             $_SESSION['admin'] = $admin;
 
-            header('Location:http://127.0.0.1/voyage60-/');
+            header('Location: /');
         }
     }
 }

@@ -1,106 +1,104 @@
 <?php
-
-class Client
+// ------------------------------------------------------------
+// Classe de base : le code commun aux 3 types d'utilisateurs.
+// Tous sont dans la table "utilisateur", le rôle les différencie.
+// ------------------------------------------------------------
+class Utilisateur
 {
+    protected PDO $bdd;
+    protected int $idRole; // 1 = Admin, 2 = Guide, 3 = Client
 
-    function __construct($bdd)
+    function __construct($bdd, int $idRole)
     {
         $this->bdd = $bdd;
+        $this->idRole = $idRole;
+    }
+
+    // Ajoute un utilisateur avec le rôle de la classe
+    protected function ajouter($nom, $prenom, $email, $mdp, $tel)
+    {
+        // password_hash : mot de passe crypté (impossible à relire)
+        $hashPassword = password_hash($mdp, PASSWORD_DEFAULT);
+
+        $req = $this->bdd->prepare(
+            "INSERT INTO utilisateur (nom, prenom, email, mdp, tel, id_role)
+             VALUES (:nom, :prenom, :email, :mdp, :tel, :id_role)"
+        );
+        $req->bindParam(':nom', $nom);
+        $req->bindParam(':prenom', $prenom);
+        $req->bindParam(':email', $email);
+        $req->bindParam(':mdp', $hashPassword);
+        $req->bindParam(':tel', $tel);
+        $req->bindParam(':id_role', $this->idRole);
+
+        return $req->execute();
+    }
+
+    // Vérifie l'email, le rôle et le mot de passe
+    public function checkLogin($email, $mdp)
+    {
+        // On filtre par rôle : un client ne peut pas se connecter comme admin
+        $req = $this->bdd->prepare(
+            "SELECT * FROM utilisateur WHERE email = :email AND id_role = :id_role"
+        );
+        $req->bindParam(':email', $email);
+        $req->bindParam(':id_role', $this->idRole);
+        $req->execute();
+
+        $user = $req->fetch();
+
+        // password_verify compare le mot de passe tapé avec le hash de la base
+        if ($user && password_verify($mdp, $user['mdp'])) {
+            return $user;
+        }
+        return false;
+    }
+}
+
+// ------------------------------------------------------------
+// Client : rôle 3
+// ------------------------------------------------------------
+class Client extends Utilisateur
+{
+    function __construct($bdd)
+    {
+        parent::__construct($bdd, 3);
     }
 
     public function ajouterClient($nom, $prenom, $email, $mdp, $tel)
     {
-
-        $hashPassword = sha1($mdp);
-        $req = $this->bdd->prepare("INSERT INTO client (nom, prenom, email, mdp, tel, id_role) VALUES (:nom, :prenom, :email, :mdp, :tel, 3)");
-        $req->bindParam(':nom', $nom);
-        $req->bindParam(':prenom', $prenom);
-        $req->bindParam(':email', $email);
-        $req->bindParam(':mdp', $hashPassword);
-        $req->bindParam(':tel', $tel);
-
-        return $req->execute();
-    }
-
-    public function checkLogin($email, $mdp)
-    {
-        $hashMdp = sha1($mdp);
-        $req = $this->bdd->prepare("SELECT * FROM client WHERE email = :email AND mdp = :mdp");
-        $req->bindParam(':email', $email);
-        $req->bindParam(':mdp', $hashMdp);
-
-        $req->execute();
-
-        return $req->fetch();
+        return $this->ajouter($nom, $prenom, $email, $mdp, $tel);
     }
 }
 
-class Admin
+// ------------------------------------------------------------
+// Guide : rôle 2
+// ------------------------------------------------------------
+class Guide extends Utilisateur
 {
-
     function __construct($bdd)
     {
-        $this->bdd = $bdd;
-    }
-
-    public function ajouterAdmin($nom, $prenom, $email, $mdp, $tel)
-    {
-
-        $hashPassword = sha1($mdp);
-        $req = $this->bdd->prepare("INSERT INTO administrateur (nom, prenom, email, mdp, tel, id_role) VALUES (:nom, :prenom, :email, :mdp, :tel, 1)");
-        $req->bindParam(':nom', $nom);
-        $req->bindParam(':prenom', $prenom);
-        $req->bindParam(':email', $email);
-        $req->bindParam(':mdp', $hashPassword);
-        $req->bindParam(':tel', $tel);
-
-        return $req->execute();
-    }
-
-    public function checkLogin($email, $mdp)
-    {
-        $hashMdp = sha1($mdp);
-        $req = $this->bdd->prepare("SELECT * FROM administrateur WHERE email = :email AND mdp = :mdp");
-        $req->bindParam(':email', $email);
-        $req->bindParam(':mdp', $hashMdp);
-
-        $req->execute();
-
-        return $req->fetch();
-    }
-}
-
-class Guide
-{
-
-    function __construct($bdd)
-    {
-        $this->bdd = $bdd;
+        parent::__construct($bdd, 2);
     }
 
     public function ajouterGuide($nom, $prenom, $email, $mdp, $tel)
     {
+        return $this->ajouter($nom, $prenom, $email, $mdp, $tel);
+    }
+}
 
-        $hashPassword = sha1($mdp);
-        $req = $this->bdd->prepare("INSERT INTO guide (nom, prenom, email, mdp, tel, id_role) VALUES (:nom, :prenom, :email, :mdp, :tel, 2)");
-        $req->bindParam(':nom', $nom);
-        $req->bindParam(':prenom', $prenom);
-        $req->bindParam(':email', $email);
-        $req->bindParam(':mdp', $hashPassword);
-        $req->bindParam(':tel', $tel);
-
-        return $req->execute();
+// ------------------------------------------------------------
+// Admin : rôle 1
+// ------------------------------------------------------------
+class Admin extends Utilisateur
+{
+    function __construct($bdd)
+    {
+        parent::__construct($bdd, 1);
     }
 
-    public function checkLogin($email, $mdp)
+    public function ajouterAdmin($nom, $prenom, $email, $mdp, $tel)
     {
-        $hashMdp = sha1($mdp);
-        $req = $this->bdd->prepare("SELECT * FROM guide WHERE email = :email AND mdp = :mdp");
-        $req->bindParam(':email', $email);
-        $req->bindParam(':mdp', $hashMdp);
-
-        $req->execute();
-
-        return $req->fetch();
+        return $this->ajouter($nom, $prenom, $email, $mdp, $tel);
     }
 }
