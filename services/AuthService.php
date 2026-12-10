@@ -1,42 +1,31 @@
 <?php
-// ------------------------------------------------------------
-// Fonctions globales pour la session et les rôles.
-// "Globale" = on peut les appeler depuis n'importe quel fichier.
-// ------------------------------------------------------------
+// ============================================================
+// AuthService : session et vérification des rôles
+// Rôles en base (table role) : client, guide, admin
+// ============================================================
 
-// Démarre la session, mais seulement si elle n'est pas déjà démarrée
-// (appeler session_start() deux fois donne un avertissement)
-function demarrerSession(): void
+class AuthService
 {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
+    /**
+     * Utilisateur connecté (tableau en session) ou null si visiteur.
+     */
+    public static function currentUser(): ?array
+    {
+        return $_SESSION['user'] ?? null;
+    }
+
+    /**
+     * Bloque l'accès si le rôle n'est pas autorisé.
+     * Exemple : AuthService::requireRole('admin');
+     *           AuthService::requireRole('guide', 'admin');
+     */
+    public static function requireRole(string ...$roles): void
+    {
+        if (empty($_SESSION['user']) || !in_array($_SESSION['user']['role'], $roles, true)) {
+            http_response_code(403);
+            exit('Accès refusé.');
+        }
     }
 }
 
-// Vrai si l'utilisateur est un client connecté
-// (les contrôleurs écrivent $_SESSION['client'] au login)
-function isClient(): bool
-{
-    demarrerSession();
-    return isset($_SESSION['client']);
-}
-
-// Vrai si l'utilisateur est un guide connecté
-function isGuide(): bool
-{
-    demarrerSession();
-    return isset($_SESSION['guide']);
-}
-
-// Vrai si l'utilisateur est un administrateur connecté
-function isAdmin(): bool
-{
-    demarrerSession();
-    return isset($_SESSION['admin']);
-}
-
-// Vrai si quelqu'un est connecté, quel que soit son rôle
-function estConnecte(): bool
-{
-    return isClient() || isGuide() || isAdmin();
-}
+?>

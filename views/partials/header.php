@@ -1,38 +1,57 @@
+<?php
+// Démarre la session si ce n'est pas déjà fait via le routeur / service d'auth
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$isLoggedIn = !empty($_SESSION['user_id']);
+$userRole   = $_SESSION['user_role'] ?? null; // ex: 'client', 'guide', 'admin'
+$userName   = $_SESSION['user_name'] ?? '';
+?>
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-	<title>TEST</title>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="view/commun/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' — Agence60+' : 'Agence60+ — Voyages accompagnés' ?></title>
+    <link rel="stylesheet" href="/voyage60-/assets/css/style.css">
+    <link rel="stylesheet" href="/voyage60-/assets/css/layout.css">
 </head>
 <body>
-  <?php var_dump($_SESSION); ?>
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="index.php?page=accueil">TEST : Gestion de Produit</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="index.php?page=accueil">Accueil</a>
-          </li>
-        <?php if (empty($_SESSION['client'])) { ?>
-    
-    <li class="nav-item">
-        <a class="nav-link" href="index.php?page=login">Login</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="index.php?page=inscription">Inscription</a>
-    </li>
-<?php } else { ?>
-    <li class="nav-item">
-        <a class="nav-link" href="/controllers/AuthController.php?action=logout">Déconnexion</>
-    </li>
-<?php } ?>
-      </ul>
+
+<header class="site-header" role="banner">
+    <div class="container header-inner">
+        <a href="index.php" class="brand-logo" aria-label="Agence60+, retour à l'accueil">
+            <span class="brand-nom">Agence60+</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Navigation principale">
+            <ul class="nav-list">
+                <li><a href="index.php?page=accueil" class="nav-link">Accueil</a></li>
+                <li><a href="index.php?page=catalogue" class="nav-link">Nos circuits</a></li>
+                <li><a href="index.php?page=a-propos" class="nav-link">À propos</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+            <?php if ($isLoggedIn): ?>
+                <?php
+                $espaceUrl = match ($userRole) {
+                    'admin' => 'index.php?page=admin_dashboard',
+                    'guide' => 'index.php?page=guide_espace',
+                    default => 'index.php?page=client_espace',
+                };
+                ?>
+                <a href="<?= htmlspecialchars($espaceUrl) ?>" class="btn btn-header">
+                    Mon espace<?= $userName ? ' (' . htmlspecialchars($userName) . ')' : '' ?>
+                </a>
+                <a href="index.php?page=logout" class="nav-link nav-secondary">Déconnexion</a>
+            <?php else: ?>
+                <a href="index.php?page=register" class="nav-link nav-secondary">Inscription</a>
+                <a href="index.php?page=login" class="btn btn-header">Se connecter</a>
+            <?php endif; ?>
+        </div>
     </div>
-  </div>
-</nav>
+</header>
+
+<main id="contenu-principal" tabindex="-1">

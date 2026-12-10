@@ -1,110 +1,62 @@
 <?php
-// ------------------------------------------------------------
-// Classe de base : le code commun aux 3 types d'utilisateurs.
-// Tous sont dans la table "utilisateur", le rôle les différencie.
-// ------------------------------------------------------------
-class Utilisateur
-{
-    protected PDO $bdd;
-    protected int $idRole; // 1 = Admin, 2 = Guide, 3 = Client
+require_once __DIR__ . '/../services/Database.php';
 
-    function __construct($bdd, int $idRole)
+class UserModel
+{
+    private PDO $bdd;
+
+    // id_role en base => rôle utilisé dans la session
+    private const ROLES = [1 => 'admin', 2 => 'guide', 3 => 'client'];
+
+    public function __construct()
     {
-        $this->bdd = $bdd;
-        $this->idRole = $idRole;
+        // Connexion unique (Singleton)
+        $this->bdd = Database::getConnexion();
     }
 
-    // Ajoute un utilisateur avec le rôle de la classe
-    protected function ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
+    // Vrai si l'email est déjà pris
+    public function emailExiste(string $email): bool
     {
-        // password_hash : mot de passe crypté (impossible à relire)
-        $hashPassword = password_hash($mdp, PASSWORD_DEFAULT);
+        $req = $this->bdd->prepare("SELECT 1 FROM utilisateur WHERE email = :email");
+        $req->execute([':email' => $email]);
+        return (bool) $req->fetchColumn();
+    }
 
-        // Une date vide devient NULL (sinon MySQL refuse '')
-        if ($date_naissance === '') {
-            $date_naissance = null;
-        }
-
+    // Crée un utilisateur (rôle 3 = client par défaut)
+    public function creer(string $nom, string $prenom, string $email, string $mdp, ?string $tel, string $dateNaissance, int $idRole = 3): bool
+    {
         $req = $this->bdd->prepare(
             "INSERT INTO utilisateur (nom, prenom, email, mdp, tel, date_naissance, id_role)
              VALUES (:nom, :prenom, :email, :mdp, :tel, :date_naissance, :id_role)"
         );
-        $req->bindParam(':nom', $nom);
-        $req->bindParam(':prenom', $prenom);
-        $req->bindParam(':email', $email);
-        $req->bindParam(':mdp', $hashPassword);
-        $req->bindParam(':tel', $tel);
-        $req->bindParam(':date_naissance', $date_naissance);
-        $req->bindParam(':id_role', $this->idRole);
 
-        return $req->execute();
+        return $req->execute([
+            ':nom'            => $nom,
+            ':prenom'         => $prenom,
+            ':email'          => $email,
+            ':mdp'            => password_hash($mdp, PASSWORD_DEFAULT), // mot de passe haché
+            ':tel'            => ($tel !== null && $tel !== '') ? $tel : null,
+            ':date_naissance' => $dateNaissance,
+            ':id_role'        => $idRole,
+        ]);
     }
 
-    // Vérifie l'email, le rôle et le mot de passe
-    public function checkLogin($email, $mdp)
+    // Vérifie email + mot de passe.
+    // Renvoie les infos utiles pour la session (sans le mot de passe), ou null.
+    public function connecter(string $email, string $mdp): ?array
     {
-        // On filtre par rôle : un client ne peut pas se connecter comme admin
-        $req = $this->bdd->prepare(
-            "SELECT * FROM utilisateur WHERE email = :email AND id_role = :id_role"
-        );
-        $req->bindParam(':email', $email);
-        $req->bindParam(':id_role', $this->idRole);
-        $req->execute();
-
+        $req = $this->bdd->prepare("SELECT * FROM utilisateur WHERE email = :email");
+        $req->execute([':email' => $email]);
         $user = $req->fetch();
 
-        // password_verify compare le mot de passe tapé avec le hash de la base
         if ($user && password_verify($mdp, $user['mdp'])) {
-            return $user;
+            return [
+                'id_utilisateur' => (int) $user['id_utilisateur'],
+                'nom'            => $user['nom'],
+                'prenom'         => $user['prenom'],
+                'role'           => self::ROLES[(int) $user['id_role']] ?? 'client',
+            ];
         }
-        return false;
-    }
-}
-
-// ------------------------------------------------------------
-// Client : rôle 3
-// ------------------------------------------------------------
-class Client extends Utilisateur
-{
-    function __construct($bdd)
-    {
-        parent::__construct($bdd, 3);
-    }
-
-    public function ajouterClient($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
-    {
-        return $this->ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance);
-    }
-}
-
-// ------------------------------------------------------------
-// Guide : rôle 2
-// ------------------------------------------------------------
-class Guide extends Utilisateur
-{
-    function __construct($bdd)
-    {
-        parent::__construct($bdd, 2);
-    }
-
-    public function ajouterGuide($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
-    {
-        return $this->ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance);
-    }
-}
-
-// ------------------------------------------------------------
-// Admin : rôle 1
-// ------------------------------------------------------------
-class Admin extends Utilisateur
-{
-    function __construct($bdd)
-    {
-        parent::__construct($bdd, 1);
-    }
-
-    public function ajouterAdmin($nom, $prenom, $email, $mdp, $tel, $date_naissance = null)
-    {
-        return $this->ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance);
+        return null;
     }
 }
