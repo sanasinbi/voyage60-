@@ -1,0 +1,122 @@
+USE voyage60;
+
+-- ---------- Remise à zéro : tables "enfants" d'abord, puis "parents" ----------
+DELETE FROM incident;
+DELETE FROM avis;
+DELETE FROM paiement;
+DELETE FROM reservation;
+DELETE FROM groupe;
+DELETE FROM circuit_categorie;
+DELETE FROM circuit;
+DELETE FROM utilisateur;
+DELETE FROM transport;
+DELETE FROM categorie;
+DELETE FROM role;
+
+-- Compteurs d'id remis à 1 (les INSERT ci-dessous comptent sur id = 1, 2, 3...)
+ALTER TABLE incident     AUTO_INCREMENT = 1;
+ALTER TABLE avis         AUTO_INCREMENT = 1;
+ALTER TABLE paiement     AUTO_INCREMENT = 1;
+ALTER TABLE reservation  AUTO_INCREMENT = 1;
+ALTER TABLE groupe       AUTO_INCREMENT = 1;
+ALTER TABLE circuit      AUTO_INCREMENT = 1;
+ALTER TABLE utilisateur  AUTO_INCREMENT = 1;
+ALTER TABLE transport    AUTO_INCREMENT = 1;
+ALTER TABLE categorie    AUTO_INCREMENT = 1;
+ALTER TABLE role         AUTO_INCREMENT = 1;
+
+-- ---------- Rôles : 1 = client, 2 = guide, 3 = admin ----------
+INSERT INTO role (libelle_role) VALUES ('client'), ('guide'), ('admin');
+
+-- ---------- Catégories : 1 Plage, 2 Spa, 3 Pet-friendly, 4 Culinaire ----------
+INSERT INTO categorie (nom_categorie, description) VALUES
+('Plage',            'Séjours détente en bord de mer'),
+('Relaxation & Spa', 'Cures et moments de bien-être'),
+('Pet-friendly',     'Voyagez avec votre compagnon'),
+('Culinaire',        'Saveurs et spécialités locales');
+
+-- ---------- Transports ----------
+INSERT INTO transport (vehicule, marque) VALUES
+('Autocar',         'Mercedes'),
+('Train',           'SNCF'),
+('Avion + autocar', 'Air France');
+
+-- ---------- Utilisateurs ----------
+-- Colonnes : nom, prenom, email, mdp, tel, date_naissance, id_role
+-- Mot de passe de TOUS les comptes de test : Test1234!  (hash bcrypt, développement uniquement)
+-- id 1 = admin, 2-3 = guides, 4-8 = clients
+INSERT INTO utilisateur (nom, prenom, email, mdp, tel, date_naissance, id_role) VALUES
+('Administrateur', 'Agence',      'admin@agence60.fr',    '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0100000000', '1985-03-12', 3),
+('Lefèvre',        'Thomas',      'guide1@agence60.fr',   '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0600000001', '1990-07-21', 2),
+('Moreau',         'Camille',     'guide2@agence60.fr',   '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0600000002', '1988-11-05', 2),
+('Durand',         'Monique',     'monique@example.fr',   '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0611111111', '1955-04-18', 1),
+('Martin',         'Jean-Pierre', 'jp@example.fr',        '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0622222222', '1952-09-30', 1),
+('Leroy',          'Françoise',   'francoise@example.fr', '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0633333333', '1958-01-25', 1),
+('Bernard',        'Michel',      'michel@example.fr',    '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0644444444', '1950-06-12', 1),
+('Petit',          'Odile',       'odile@example.fr',     '$2y$10$mVsr4b7GE9M3SCf0EwoWbOlO9p13iqJYdJPm4QIoW7r61S3L/pJ1O', '0655555555', '1961-12-03', 1);
+
+-- ---------- Circuits (8) ----------
+INSERT INTO circuit (libelle, lieu, prix, duree, id_transport) VALUES
+('Douceur de la Provence',         'Provence', 1290.00, 7, 1),  -- 1
+('Côte d''Azur en sérénité',       'Nice',     1490.00, 6, 1),  -- 2
+('Escapade en Bretagne',           'Bretagne',  990.00, 5, 1),  -- 3
+('Cure thermale à Vichy',          'Vichy',    1190.00, 7, 2),  -- 4
+('Saveurs d''Alsace',              'Alsace',   1090.00, 5, 1),  -- 5
+('Détente à Biarritz',             'Biarritz', 1350.00, 6, 2),  -- 6
+('Randonnée douce dans les Alpes', 'Alpes',    1390.00, 6, 1),  -- 7
+('Gastronomie en Toscane',         'Toscane',  1790.00, 8, 3);  -- 8
+
+-- ---------- Circuit <-> catégories ----------
+-- Prix minimum attendu sur l'accueil : Plage 990, Spa 1190, Pet-friendly 990, Culinaire 1090
+INSERT INTO circuit_categorie (id_circuit, id_categorie) VALUES
+(1, 4),
+(2, 1), (2, 2),
+(3, 3), (3, 1),
+(4, 2),
+(5, 4), (5, 3),
+(6, 1), (6, 2),
+(7, 3),
+(8, 4);
+
+-- ---------- Groupes (= départs) : 6 à venir, 2 déjà passés ----------
+INSERT INTO groupe (libelle, date_debut, date_fin, numero_whatsapp, id_guide, id_circuit) VALUES
+('Provence - Mai 2027',       '2027-05-10', '2027-05-16', '+33600000011', 2, 1),  -- 1
+('Nice - Mars 2027',          '2027-03-15', '2027-03-20', '+33600000012', 3, 2),  -- 2
+('Bretagne - Juin 2027',      '2027-06-07', '2027-06-11', '+33600000013', 2, 3),  -- 3
+('Vichy - Avril 2027',        '2027-04-12', '2027-04-18', '+33600000014', 3, 4),  -- 4
+('Alsace - Janvier 2027',     '2027-01-18', '2027-01-22', '+33600000015', 2, 5),  -- 5
+('Biarritz - Septembre 2027', '2027-09-13', '2027-09-18', '+33600000016', 3, 6),  -- 6
+('Alpes - Juin 2026',         '2026-06-08', '2026-06-13', '+33600000017', 2, 7),  -- 7 (passé)
+('Toscane - Octobre 2026',    '2026-10-05', '2026-10-12', '+33600000018', 3, 8);  -- 8 (passé)
+
+-- ---------- Réservations ----------
+INSERT INTO reservation (date_reservation, statut_reservation, justificatif, id_groupe, id_utilisateur) VALUES
+('2026-04-20', 'Validée',    'justif_durand.pdf',  7, 4),
+('2026-04-25', 'Validée',    'justif_martin.pdf',  7, 5),
+('2026-07-02', 'Validée',    'justif_leroy.pdf',   8, 6),
+('2026-07-10', 'Validée',    'justif_bernard.pdf', 8, 7),
+('2026-11-20', 'En attente', 'justif_petit.pdf',   2, 8),
+('2026-11-25', 'Validée',    'justif_durand2.pdf', 4, 4),
+('2026-12-01', 'Annulée',    NULL,                 1, 5);
+
+-- ---------- Paiements (réservations validées) ----------
+INSERT INTO paiement (montant, date_paiement, moyen_paiement, id_reservation) VALUES
+(1390.00, '2026-04-22', 'Carte bancaire', 1),
+(1390.00, '2026-04-27', 'Virement',       2),
+(1790.00, '2026-07-04', 'Chèque',         3),
+(1790.00, '2026-07-12', 'Carte bancaire', 4),
+(1190.00, '2026-11-27', 'Virement',       6);
+
+-- ---------- Avis (les 3 meilleurs avec commentaire s'affichent sur l'accueil) ----------
+INSERT INTO avis (note, commentaire, date_avis, id_client, id_circuit) VALUES
+(5, 'Un guide aux petits soins et un rythme parfait. Je me suis sentie en sécurité du début à la fin.', '2026-06-20', 4, 7),
+(5, 'Des repas délicieux et une organisation sans faille. Un vrai bonheur du premier au dernier jour.',   '2026-10-15', 6, 8),
+(4, 'Hôtels confortables et étapes courtes, exactement ce qu''il nous fallait. Nous repartirons.',        '2026-06-22', 5, 7),
+(4, 'Très bonne ambiance dans le groupe, Michel et moi avons fait de belles rencontres.',                 '2026-10-18', 7, 8),
+(3, NULL,                                                                                                 '2026-10-20', 7, 8);  -- sans commentaire : non affiché
+
+-- ---------- Incident (pour l'espace guide) ----------
+INSERT INTO incident (type_incident, description, date_signalement, statut_traitement, id_guide, id_groupe) VALUES
+('Retard', 'Autocar arrivé avec 30 minutes de retard à l''étape de midi.', '2026-06-10', 'Traité', 2, 7); 
+
+

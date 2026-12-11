@@ -9,12 +9,12 @@ require BASE_PATH . '/views/partials/header.php';
 
 <!-- ============ 1. HERO : image entière, jamais coupée ============ -->
 <?php if ($heroImage): ?>
-    <?php $heroUrl = BASE_URL . '/assets/img/' . rawurlencode($heroImage); ?>
+    <?php $heroUrl = BASE_URL . '/assets/img/' . $heroImage; ?>
     <!-- --hero-url sert au fond flou (voir CSS .hero::before) -->
     <section class="hero" style="--hero-url: url('<?= htmlspecialchars($heroUrl, ENT_QUOTES) ?>');">
         <img class="hero-image"
-             src="<?= htmlspecialchars($heroUrl) ?>"
-             alt="Voyageurs seniors souriants accompagnés par un guide">
+            src="<?= htmlspecialchars($heroUrl) ?>"
+            alt="Voyageurs seniors souriants accompagnés par un guide">
     </section>
 <?php endif; ?>
 
@@ -63,12 +63,12 @@ require BASE_PATH . '/views/partials/header.php';
         <div class="grille-categories">
             <?php foreach ($categories as $cat): ?>
                 <a class="cat-carte"
-                   href="<?= BASE_URL ?>/index.php?page=catalogue&amp;categorie=<?= (int) $cat['id'] ?>">
+                    href="<?= BASE_URL ?>/index.php?page=catalogue&amp;categorie=<?= (int) $cat['id'] ?>">
 
                     <?php if ($cat['image']): ?>
                         <img class="cat-image"
-                             src="<?= BASE_URL ?>/assets/img/categories/<?= htmlspecialchars(rawurlencode($cat['image'])) ?>"
-                             alt="">
+                            src="<?= BASE_URL ?>/assets/img/categories/<?= htmlspecialchars($cat['image']) ?>"
+                            alt="">
                     <?php endif; ?>
 
                     <span class="cat-texte">
