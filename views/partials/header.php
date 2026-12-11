@@ -1,12 +1,22 @@
 <?php
-// Démarre la session si ce n'est pas déjà fait via le routeur / service d'auth
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$isLoggedIn = !empty($_SESSION['user_id']);
-$userRole   = $_SESSION['user_role'] ?? null; // ex: 'client', 'guide', 'admin'
-$userName   = $_SESSION['user_name'] ?? '';
+$baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
+
+$isLoggedIn = !empty($_SESSION['user_id'])
+    || !empty($_SESSION['user'])
+    || !empty($_SESSION['guide'])
+    || isset($guideName);
+
+$userRole = $_SESSION['user_role']
+    ?? $_SESSION['user']['role']
+    ?? (isset($guideName) ? 'guide' : null);
+
+$userName = $_SESSION['user_name']
+    ?? $_SESSION['user']['prenom']
+    ?? ($guideName ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -14,12 +24,11 @@ $userName   = $_SESSION['user_name'] ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' — Agence60+' : 'Agence60+ — Voyages accompagnés' ?></title>
-    <link rel="stylesheet" href="/voyage60-/assets/css/style.css">
-    <link rel="stylesheet" href="/voyage60-/assets/css/layout.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars($baseUrl) ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars($baseUrl) ?>/assets/css/layout.css">
 </head>
 <body>
-
-<header class="site-header" role="banner">
+    <header class="site-header" role="banner">
     <div class="container header-inner">
         <a href="index.php" class="brand-logo" aria-label="Agence60+, retour à l'accueil">
             <span class="brand-nom">Agence60+</span>
@@ -38,12 +47,12 @@ $userName   = $_SESSION['user_name'] ?? '';
                 <?php
                 $espaceUrl = match ($userRole) {
                     'admin' => 'index.php?page=admin_dashboard',
-                    'guide' => 'index.php?page=guide_espace',
+                    'guide' => 'index.php?page=guide',
                     default => 'index.php?page=client_espace',
                 };
                 ?>
                 <a href="<?= htmlspecialchars($espaceUrl) ?>" class="btn btn-header">
-                    Mon espace<?= $userName ? ' (' . htmlspecialchars($userName) . ')' : '' ?>
+                    <?= $userName ? htmlspecialchars($userName) : 'Mon espace' ?>
                 </a>
                 <a href="index.php?page=logout" class="nav-link nav-secondary">Déconnexion</a>
             <?php else: ?>
@@ -54,4 +63,4 @@ $userName   = $_SESSION['user_name'] ?? '';
     </div>
 </header>
 
-<main id="contenu-principal" tabindex="-1">
+<main id="contenu-principal" tabindex="-1"></main>

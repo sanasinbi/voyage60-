@@ -30,6 +30,7 @@ $routes = [
     'login'         => ['AuthController',        'login'],
     'register'      => ['AuthController',        'register'],
     'logout'        => ['AuthController',        'logout'],
+    'verify-email'  => ['AuthController',        'verifyEmail'],
 
     // --- Réservations (client) ---
     'reserver'      => ['ReservationController', 'reserver'],

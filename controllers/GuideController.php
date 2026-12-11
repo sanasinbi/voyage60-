@@ -1,56 +1,20 @@
 <?php
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
-include('../models/UserModel.php');
-include('../config  /bdd.php');
-
-
-if (isset($_POST['action'])) {
-    $GuideController = new GuideController($bdd);
-
-    switch ($_POST['action']) {
-        case 'inscription':
-            $GuideController->create();
-            break;
-
-        case 'login':
-            $GuideController->login();
-            break;    
-        
-        default:
-            # code...
-            break;
-    }
-}
+require_once BASE_PATH . '/services/AuthService.php';
 
 class GuideController
 {
-    private $guide;
-
-    function __construct($bdd)
+    // index.php?page=guide
+    public function espace(): void
     {
-        $this->guide = new guide($bdd);
-    }
+        // Bloque l'accès (403) si ce n'est pas un guide connecté
+        AuthService::requireRole('guide');
 
-    public function create()
-    {
-        $this->guide->ajouterGuide($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel']);
-
-
-        header('Location:http://127.0.0.1/voyage60-/');
-    }
-
-    public function login()
-    {
-        $guide = $this->guide->checkLogin($_POST['email'], $_POST['mdp']);
-
-        if ($guide) {
-            session_start();
-            $_SESSION['guide'] = $guide;
-
-            header('Location:http://127.0.0.1/voyage60-/');
-        }
+        $pageTitle = 'Espace guide';
+        require BASE_PATH . '/views/partials/header.php';
+        require BASE_PATH . '/views/guide/espace_guide.php';
+        require BASE_PATH . '/views/partials/footer.php';
     }
 }
-
 ?>

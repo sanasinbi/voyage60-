@@ -495,3 +495,144 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 
 /* Bandeau "mode démonstration" */
 .note-demo { margin: .75rem 0 0; font-size: 16px; font-style: italic; }
+   Formulaires : inscription, connexion, réservation
+   ============================================================ */
+
+/* Les variables commencent par --form- pour ne pas gêner celles du groupe */
+:root {
+    --form-bordeaux: #7a0020;
+    --form-or: #d4a62a;
+    --form-fond: #f8f6f3;
+    --form-vert: #1e8a3e;
+    --form-vert-survol: #176b30;
+}
+
+/* Page : centrée, avec le fond crème de la maquette */
+.auth-page {
+    max-width: 760px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+}
+
+.auth-page--small {
+    max-width: 460px;
+}
+
+.auth-page h1 {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    color: var(--form-bordeaux);
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+/* Carte blanche autour du formulaire */
+.form-card {
+    padding: 2.5rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Grille : 2 colonnes (nom / prénom, etc.) */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1rem;
+}
+
+/* Un champ = étiquette + zone de saisie */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+/* Un champ sur toute la largeur */
+.field-full {
+    grid-column: 1 / -1;
+}
+
+.field label {
+    font-weight: 600;
+    color: #333;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="password"],
+.field input[type="tel"],
+.field input[type="date"] {
+    padding: 0.75rem 0.9rem;
+    font: inherit;
+    font-size: 1rem;
+    color: #222;
+    background: #fff;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+}
+
+/* Contour bien visible quand on clique ou qu'on arrive avec Tab */
+.field input:focus {
+    outline: 3px solid rgba(212, 166, 42, 0.6);
+    border-color: var(--form-or);
+}
+
+/* Bouton vert de la maquette (un peu plus foncé pour que le texte blanc se lise bien) */
+.btn-submit {
+    padding: 0.9rem 1.5rem;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--form-vert);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-submit:hover,
+.btn-submit:focus {
+    background: var(--form-vert-survol);
+}
+
+/* Message d'erreur */
+.form-error {
+    margin: 0 0 1.25rem;
+    padding: 0.8rem 1rem;
+    color: #8a1c1c;
+    background: #fdecec;
+    border-left: 4px solid #c0392b;
+    border-radius: 4px;
+}
+
+/* Lien sous le formulaire */
+.form-link {
+    margin: 1.5rem 0 0;
+    text-align: center;
+}
+
+.form-link a {
+    color: var(--form-bordeaux);
+    font-weight: 600;
+}
+
+/* Téléphone : une seule colonne */
+@media (max-width: 640px) {
+    .form-card {
+        padding: 1.5rem;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Message de succès */
+.form-success {
+    margin: 0 0 1.25rem;
+    padding: 0.8rem 1rem;
+    color: #1d5c2e;
+    background: #e8f5ec;
+    border-left: 4px solid #1e8a3e;
+    border-radius: 4px;
+}
