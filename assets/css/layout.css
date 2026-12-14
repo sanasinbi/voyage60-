@@ -219,3 +219,52 @@
         gap: 1.75rem;
     }
 }
+
+/* ---------- Menu déroulant (header) ---------- */
+
+/* Repère pour placer le menu sous le bouton */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* Le bouton garde la police et le curseur des autres boutons */
+.dropdown > button {
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Menu caché par défaut */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;        /* collé sous le bouton, sans espace */
+    right: 0;         /* aligné à droite du bouton */
+    min-width: 200px;
+    margin: 0;
+    padding: 0.5rem 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+}
+
+/* Affiché au survol, et au clic ou au clavier (téléphone, touche Tab) */
+.dropdown:hover .dropdown-menu,
+.dropdown:focus-within .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 0.6rem 1rem;
+    color: #222;
+    text-decoration: none;
+}
+
+.dropdown-menu a:hover,
+.dropdown-menu a:focus {
+    background: #f2f2f2;
+}

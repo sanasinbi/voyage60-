@@ -2,5 +2,6 @@
 assets/uploads/justificatifs/*
 !assets/uploads/justificatifs/.gitkeep
 vendor/
+config/mail.php
 .env
 assets/uploads/justificatifs/.htaccess

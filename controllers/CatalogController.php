@@ -273,4 +273,5 @@ class CatalogController
 
         require BASE_PATH . '/views/client/circuit_detail.php';
     }
+
 }
