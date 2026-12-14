@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 const DB_HOST = 'localhost';
 const DB_NAME = 'voyage60';
 const DB_USER = 'root';   // XAMPP : root par défaut
@@ -6,7 +9,7 @@ const DB_PASS = '';       // XAMPP : mot de passe vide par défaut
 
 function getDB(): PDO
 {
-    static $bdd = null; // une seule connexion pour toute la requête
+    static $bdd = null;
 
     if ($bdd === null) {
         $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
@@ -21,6 +24,6 @@ function getDB(): PDO
             exit('Erreur de connexion à la base de données.');
         }
     }
+
     return $bdd;
 }
-?>
