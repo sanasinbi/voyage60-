@@ -47,19 +47,35 @@ $routes = [
     'catalogue'     => ['CatalogController',     'catalogue'],
     'circuit'       => ['CatalogController',     'detail'],
 
+    // --- Pages d'information ---
+    'a-propos'      => ['PageController',        'aPropos'],        // lien « À propos » du header
+
     // --- Authentification ---
     'login'         => ['AuthController',        'login'],
     'register'      => ['AuthController',        'register'],
     'logout'        => ['AuthController',        'logout'],
+    'verify-email'  => ['AuthController',        'verifyEmail'],
 
     // --- Réservations (client) ---
     'reserver'      => ['ReservationController', 'reserver'],
     'espace-client' => ['ReservationController', 'espaceClient'],
+    'client_espace' => ['ReservationController', 'espaceClient'],   // lien « Mon espace » du header
     'annuler'       => ['ReservationController', 'annuler'],
+    'justificatif'  => ['ReservationController', 'justificatif'],   // accès admin au justificatif
+
+    // --- Profil du client ---
+    'profil'           => ['ClientController', 'profil'],
+    'profil-modifier'  => ['ClientController', 'modifierProfil'],
+    'profil-mdp'       => ['ClientController', 'modifierMotDePasse'],
+    'profil-supprimer' => ['ClientController', 'supprimerCompte'],
 
     // --- Espaces réservés ---
     'admin'         => ['AdminController',       $adminMethod],
     'guide'         => ['GuideController',       $guideMethod],
+
+    // --- Contactez nous ---
+    'contact'         => ['PageController', 'contact'],          // affichage du formulaire
+    'contact-envoyer' => ['PageController', 'envoyerContact'],   // envoi (POST)
 ];
 
 // Page demandée (accueil par défaut)
