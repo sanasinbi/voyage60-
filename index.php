@@ -8,9 +8,7 @@ declare(strict_types=1);
 
 // Session : mémorise l'utilisateur connecté ($_SESSION)
 session_start();
-// TEMPORAIRE : simule la connexion de Monique Durand (id 4)
-//$_SESSION['user'] = ['id' => 4, 'prenom' => 'Monique', 'nom' => 'Durand', 'role' => 'client'];
-$_SESSION['user'] = ['id' => 7, 'prenom' => 'Michel', 'nom' => 'Bernard', 'role' => 'client'];
+
 // BASE_PATH : chemin DISQUE de la racine (pour les require)
 // À définir AVANT tout require, sinon "Undefined constant BASE_PATH"
 define('BASE_PATH', __DIR__);
@@ -26,6 +24,9 @@ $routes = [
     'catalogue'     => ['CatalogController',     'catalogue'],
     'circuit'       => ['CatalogController',     'detail'],
 
+    // --- Pages d'information ---
+    'a-propos'      => ['PageController',        'aPropos'],        // lien « À propos » du header
+
     // --- Authentification ---
     'login'         => ['AuthController',        'login'],
     'register'      => ['AuthController',        'register'],
@@ -35,9 +36,11 @@ $routes = [
     // --- Réservations (client) ---
     'reserver'      => ['ReservationController', 'reserver'],
     'espace-client' => ['ReservationController', 'espaceClient'],
+    'client_espace' => ['ReservationController', 'espaceClient'],   // lien « Mon espace » du header
     'annuler'       => ['ReservationController', 'annuler'],
+    'justificatif'  => ['ReservationController', 'justificatif'],   // accès admin au justificatif
 
-        // --- Profil du client ---
+    // --- Profil du client ---
     'profil'           => ['ClientController', 'profil'],
     'profil-modifier'  => ['ClientController', 'modifierProfil'],
     'profil-mdp'       => ['ClientController', 'modifierMotDePasse'],
@@ -46,6 +49,10 @@ $routes = [
     // --- Espaces réservés ---
     'admin'         => ['AdminController',       'dashboard'],
     'guide'         => ['GuideController',       'espace'],
+
+    // --- Contactez nous ---
+    'contact'         => ['PageController', 'contact'],          // affichage du formulaire
+    'contact-envoyer' => ['PageController', 'envoyerContact'],   // envoi (POST)
 ];
 
 // Page demandée (accueil par défaut)
@@ -74,5 +81,3 @@ if (!class_exists($controllerName) || !method_exists($controllerName, $method)) 
 
 // Exemple : (new CatalogController())->accueil()
 (new $controllerName())->$method();
-
-?>
