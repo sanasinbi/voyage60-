@@ -1,9 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+require_once BASE_PATH . '/services/AuthService.php';
 require_once BASE_PATH . '/config/bdd.php';
-
 class AdminController
 {
     /**
@@ -56,6 +56,11 @@ class AdminController
      */
     public function dashboard(): void
     {
+               // Bloque l'accès (403) si ce n'est pas un admin connecté
+        AuthService::requireRole('admin');
+
+        $pageTitle = 'Espace administrateur';
+
         $pdo = getDB();
         $common = $this->getCommonData($pdo);
         $adminName = $common['adminName'];

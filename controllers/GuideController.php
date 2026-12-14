@@ -1,7 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+require_once BASE_PATH . '/services/AuthService.php';
 require_once BASE_PATH . '/config/bdd.php';
 
 class GuideController
@@ -100,6 +101,12 @@ class GuideController
      */
     public function espace(): void
     {
+
+          // Bloque l'accès (403) si ce n'est pas un guide connecté
+        AuthService::requireRole('guide');
+
+        $pageTitle = 'Espace guide';
+
         $guideId = $this->getGuideId();
         $pdo = getDB();
 

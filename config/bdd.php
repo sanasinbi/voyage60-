@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+//declare(strict_types=1);
 
 const DB_HOST = 'localhost';
 const DB_NAME = 'voyage60';
