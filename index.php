@@ -16,6 +16,29 @@ define('BASE_PATH', __DIR__);
 // BASE_URL : chemin WEB du projet, ex : /voyage60- (pour les liens HTML)
 define('BASE_URL', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
 
+// Détermine la méthode à appeler dans GuideController selon l'action demandée
+$guideMethod = match ($_GET['action'] ?? 'espace') {
+    'groupe'            => 'groupe',
+    'incidents'         => 'incidents',
+    'incident',
+    'declarer-incident' => 'declarerIncident',
+    'parametres'      => 'parametres',
+    default             => 'espace',
+};
+
+// Détermine la méthode à appeler dans AdminController selon l'action demandée
+$adminMethod = match ($_GET['action'] ?? 'dashboard') {
+    'reservation'     => 'reservationDetail',
+    'incidents'       => 'incidents',
+    'incident-detail' => 'incidentDetail',
+    'clients'         => 'clients',
+    'guides'          => 'guides',
+    'circuits'        => 'circuits',
+    'parametres'      => 'parametres',
+    default           => 'dashboard',
+};
+    
+
 // Table des routes : 'page dans l'URL' => [Contrôleur, méthode]
 // Seules les pages listées ici sont accessibles.
 $routes = [
@@ -35,8 +58,8 @@ $routes = [
     'annuler'       => ['ReservationController', 'annuler'],
 
     // --- Espaces réservés ---
-    'admin'         => ['AdminController',       'dashboard'],
-    'guide'         => ['GuideController',       'espace'],
+    'admin'         => ['AdminController',       $adminMethod],
+    'guide'         => ['GuideController',       $guideMethod],
 ];
 
 // Page demandée (accueil par défaut)
@@ -65,5 +88,3 @@ if (!class_exists($controllerName) || !method_exists($controllerName, $method)) 
 
 // Exemple : (new CatalogController())->accueil()
 (new $controllerName())->$method();
-
-?>
