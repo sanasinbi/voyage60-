@@ -205,7 +205,7 @@ require BASE_PATH . '/views/partials/sidebar_admin.php';
     foreach ($onglets as $slug => $label):
     ?>
         <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;statut=<?= $slug ?>"
-           class="tab-link <?= $statutFiltre === $slug ? 'active' : '' ?>">
+            class="tab-link <?= $statutFiltre === $slug ? 'active' : '' ?>">
             <?= htmlspecialchars($label) ?>
         </a>
     <?php endforeach; ?>
@@ -259,14 +259,19 @@ require BASE_PATH . '/views/partials/sidebar_admin.php';
                             </span>
                         </td>
                         <td>
-                            <?= !empty($r['justificatif']) ? htmlspecialchars($r['justificatif']) : 'Aucun document' ?>
+                            <?php if (!empty($r['justificatif'])): ?>
+                                <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=justificatif&amp;id=<?= (int) $r['id_reservation'] ?>"
+                                    target="_blank" rel="noopener noreferrer">Voir le document</a>
+                            <?php else: ?>
+                                Aucun document
+                            <?php endif; ?>
                         </td>
                         <td>
                             <strong><?= number_format((float) ($r['prix'] ?? 0), 0, ',', ' ') ?> €</strong>
                         </td>
                         <td>
                             <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=reservation&amp;id=<?= (int) $r['id_reservation'] ?>"
-                               class="btn-verifier <?= $st !== 'En attente' ? 'secondary' : '' ?>">
+                                class="btn-verifier <?= $st !== 'En attente' ? 'secondary' : '' ?>">
                                 <?= $st === 'En attente' ? 'Vérifier' : 'Détails' ?>
                             </a>
                         </td>
@@ -277,7 +282,7 @@ require BASE_PATH . '/views/partials/sidebar_admin.php';
     </table>
 </div>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

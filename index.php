@@ -35,9 +35,10 @@ $adminMethod = match ($_GET['action'] ?? 'dashboard') {
     'guides'          => 'guides',
     'circuits'        => 'circuits',
     'parametres'      => 'parametres',
+    'messages'      => 'messages',
     default           => 'dashboard',
 };
-    
+
 
 // Table des routes : 'page dans l'URL' => [Contrôleur, méthode]
 // Seules les pages listées ici sont accessibles.

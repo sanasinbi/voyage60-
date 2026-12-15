@@ -496,6 +496,7 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 /* Bandeau "mode démonstration" */
 .note-demo { margin: .75rem 0 0; font-size: 16px; font-style: italic; }
 
+/* ============================================================
    Formulaires : inscription, connexion, réservation
    ============================================================ */
 

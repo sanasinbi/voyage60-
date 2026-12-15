@@ -175,7 +175,7 @@ require BASE_PATH . '/views/partials/header.php';
                             <?php endforeach; ?>
 
                             <?php if (ReservationModel::PAIEMENT_SIMULE): ?>
-                                <p class="note-demo">Mode démonstration : le paiement par carte est simulé, aucun prélèvement réel n’est effectué.</p>
+                                <p class="note-demo"> le paiement par carte est simulé</p>
                             <?php endif; ?>
                         </fieldset>
 

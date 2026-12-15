@@ -4,6 +4,7 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 require_once BASE_PATH . '/services/AuthService.php';
 require_once BASE_PATH . '/config/bdd.php';
+
 class AdminController
 {
     /**
@@ -44,10 +45,21 @@ class AdminController
             SELECT COUNT(*) FROM incident WHERE statut_traitement != 'Résolu'
         ")->fetchColumn();
 
+        // Compteur des messages de contact non traités (badge menu gauche)
+        $nbMessagesNonTraites = 0;
+        try {
+            $nbMessagesNonTraites = (int) $pdo->query('
+                SELECT COUNT(*) FROM contact_message WHERE traite = 0
+            ')->fetchColumn();
+        } catch (PDOException $e) {
+            $nbMessagesNonTraites = 0;
+        }
+
         return [
-            'adminName'         => trim(($admin['prenom'] ?? '') . ' ' . ($admin['nom'] ?? '')),
-            'nbEnAttente'       => $nbEnAttente,
-            'nbIncidentsActifs' => $nbIncidentsActifs,
+            'adminName'            => trim(($admin['prenom'] ?? '') . ' ' . ($admin['nom'] ?? '')),
+            'nbEnAttente'          => $nbEnAttente,
+            'nbIncidentsActifs'    => $nbIncidentsActifs,
+            'nbMessagesNonTraites' => $nbMessagesNonTraites,
         ];
     }
 
@@ -56,18 +68,15 @@ class AdminController
      */
     public function dashboard(): void
     {
-               // Bloque l'accès (403) si ce n'est pas un admin connecté
         AuthService::requireRole('admin');
-
-        $pageTitle = 'Espace administrateur';
 
         $pdo = getDB();
         $common = $this->getCommonData($pdo);
         $adminName = $common['adminName'];
         $nbEnAttente = $common['nbEnAttente'];
         $nbIncidentsActifs = $common['nbIncidentsActifs'];
+        $nbMessagesNonTraites = $common['nbMessagesNonTraites'];
 
-        // Chiffre clé 2 : voyages actifs (en cours ou à venir)
         $today = date('Y-m-d');
         $stmtVoyages = $pdo->prepare('
             SELECT COUNT(*) FROM groupe WHERE date_fin >= :today
@@ -75,12 +84,10 @@ class AdminController
         $stmtVoyages->execute(['today' => $today]);
         $nbVoyagesActifs = (int) $stmtVoyages->fetchColumn();
 
-        // Chiffre clé 3 : nombre total de clients (id_role = 1)
         $nbTotalClients = (int) $pdo->query('
             SELECT COUNT(*) FROM utilisateur WHERE id_role = 1
         ')->fetchColumn();
 
-        // Filtre par statut de réservation (onglets en haut du tableau)
         $statutFiltre = $_GET['statut'] ?? 'toutes';
         $statutsMap = [
             'en-attente' => 'En attente',
@@ -118,7 +125,6 @@ class AdminController
             $params['statut'] = $statutsMap[$statutFiltre];
         }
 
-        // Met les demandes "En attente" en priorité tout en haut, puis les plus récentes
         $sql .= " ORDER BY (r.statut_reservation = 'En attente') DESC, r.date_reservation DESC, r.id_reservation DESC";
 
         $stmtResa = $pdo->prepare($sql);
@@ -127,6 +133,80 @@ class AdminController
 
         $pageTitle = 'Administration — Réservations & Chiffres clés';
         require BASE_PATH . '/views/admin/dashboard.php';
+    }
+
+    /**
+     * Consultation et mise à jour du statut de traitement des messages de contact.
+     */
+    public function messages(): void
+    {
+        AuthService::requireRole('admin');
+
+        $pdo = getDB();
+        $messageFeedback = null;
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_traite'])) {
+            $idMessage = (int) ($_POST['id_message'] ?? 0);
+            $nouveauTraite = ((int) ($_POST['nouveau_traite'] ?? 1)) === 1 ? 1 : 0;
+
+            if ($idMessage > 0) {
+                $stmtMaj = $pdo->prepare('
+                    UPDATE contact_message
+                    SET traite = :traite
+                    WHERE id_message = :id
+                ');
+                $stmtMaj->execute([
+                    'traite' => $nouveauTraite,
+                    'id'     => $idMessage,
+                ]);
+
+                $messageFeedback = [
+                    'type'  => 'success',
+                    'texte' => $nouveauTraite === 1
+                        ? 'Le message #' . $idMessage . ' a été marqué comme traité.'
+                        : 'Le message #' . $idMessage . ' a été marqué comme non traité.',
+                ];
+            }
+        }
+
+        $filtreStatut = $_GET['statut'] ?? 'tous';
+        if (!in_array($filtreStatut, ['tous', 'non-traites', 'traites'], true)) {
+            $filtreStatut = 'tous';
+        }
+
+        $sql = '
+            SELECT
+                id_message,
+                nom,
+                email,
+                telephone,
+                sujet,
+                message,
+                date_envoi,
+                traite,
+                id_utilisateur
+            FROM contact_message
+        ';
+
+        if ($filtreStatut === 'non-traites') {
+            $sql .= ' WHERE traite = 0';
+        } elseif ($filtreStatut === 'traites') {
+            $sql .= ' WHERE traite = 1';
+        }
+
+        $sql .= ' ORDER BY traite ASC, date_envoi DESC, id_message DESC';
+
+        $stmt = $pdo->query($sql);
+        $messages = $stmt->fetchAll();
+
+        $common = $this->getCommonData($pdo);
+        $adminName = $common['adminName'];
+        $nbEnAttente = $common['nbEnAttente'];
+        $nbIncidentsActifs = $common['nbIncidentsActifs'];
+        $nbMessagesNonTraites = $common['nbMessagesNonTraites'];
+
+        $pageTitle = 'Messages de contact — Admin Agence60+';
+        require BASE_PATH . '/views/admin/messages.php';
     }
 
     /**
@@ -139,12 +219,10 @@ class AdminController
             header('Location: index.php?page=admin');
             exit;
         }
-        
 
         $pdo = getDB();
-$messageFeedback = null;
+        $messageFeedback = null;
 
-        // Traitement de la décision de l'admin (Validée ou Refusée)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['decision'])) {
             $nouveauStatut = $_POST['decision'] === 'valider' ? 'Validée' : 'Refusée';
 
@@ -161,7 +239,7 @@ $messageFeedback = null;
             $messageFeedback = $nouveauStatut === 'Validée'
                 ? [
                     'type'  => 'success',
-                    'texte' => 'La réservation a bien été confirmée .',
+                    'texte' => 'La réservation a bien été confirmée.',
                 ]
                 : [
                     'type'  => 'danger',
@@ -169,7 +247,6 @@ $messageFeedback = null;
                 ];
         }
 
-        // Récupère les données complètes de la réservation, du client et du voyage
         $stmt = $pdo->prepare('
             SELECT
                 r.id_reservation,
@@ -209,10 +286,12 @@ $messageFeedback = null;
         $adminName = $common['adminName'];
         $nbEnAttente = $common['nbEnAttente'];
         $nbIncidentsActifs = $common['nbIncidentsActifs'];
+        $nbMessagesNonTraites = $common['nbMessagesNonTraites'];
 
         $pageTitle = 'Vérification réservation #' . $reservationId . ' — Admin';
         require BASE_PATH . '/views/admin/reservation_detail.php';
     }
+
     /**
      * Liste de tous les incidents déclarés par les guides, avec filtre par statut.
      */
@@ -223,6 +302,7 @@ $messageFeedback = null;
         $adminName = $common['adminName'];
         $nbEnAttente = $common['nbEnAttente'];
         $nbIncidentsActifs = $common['nbIncidentsActifs'];
+        $nbMessagesNonTraites = $common['nbMessagesNonTraites'];
 
         $filtreStatut = $_GET['statut'] ?? 'tous';
         $statutsAutorises = ['Signalé', 'En cours de traitement', 'Résolu'];
@@ -262,7 +342,6 @@ $messageFeedback = null;
             $params['statut'] = $filtreStatut;
         }
 
-        // Met les incidents non résolus en priorité, puis les plus récents
         $sql .= " ORDER BY (i.statut_traitement != 'Résolu') DESC, i.date_signalement DESC, i.id_incident DESC";
 
         $stmt = $pdo->prepare($sql);
@@ -274,8 +353,7 @@ $messageFeedback = null;
     }
 
     /**
-     * Détail d'un incident : mise à jour du statut (Signalé / En cours de traitement / Résolu)
-     * et envoi d'un message / suivi au guide concerné.
+     * Détail d'un incident : mise à jour du statut et envoi d'un suivi au guide concerné.
      */
     public function incidentDetail(): void
     {
@@ -297,7 +375,6 @@ $messageFeedback = null;
 
             $reponseAdmin = trim((string) ($_POST['reponse_admin'] ?? ''));
 
-            // Tente de mettre à jour statut + réponse admin (compatible même si la colonne n'est pas encore ajoutée)
             try {
                 $stmtUpdate = $pdo->prepare('
                     UPDATE incident
@@ -373,13 +450,14 @@ $messageFeedback = null;
         $adminName = $common['adminName'];
         $nbEnAttente = $common['nbEnAttente'];
         $nbIncidentsActifs = $common['nbIncidentsActifs'];
+        $nbMessagesNonTraites = $common['nbMessagesNonTraites'];
 
         $pageTitle = 'Incident #' . $incidentId . ' — Admin Agence60+';
         require BASE_PATH . '/views/admin/incident_detail.php';
     }
 
     /**
-     * Gestion des comptes Clients (id_role = 1) : liste, ajout, modification, suppression.
+     * Gestion des comptes Clients (id_role = 1).
      */
     public function clients(): void
     {
@@ -387,7 +465,7 @@ $messageFeedback = null;
     }
 
     /**
-     * Gestion des comptes Guides (id_role = 2) : création par l'admin, modification, suppression.
+     * Gestion des comptes Guides (id_role = 2).
      */
     public function guides(): void
     {
@@ -404,7 +482,6 @@ $messageFeedback = null;
         $estGuide = ($roleId === 2);
         $libelleSingulier = $estGuide ? 'guide' : 'client';
 
-        // 1. Traitement des actions POST (ajouter, modifier, supprimer)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crud_action'])) {
             $crudAction = $_POST['crud_action'];
 
@@ -424,7 +501,6 @@ $messageFeedback = null;
                         'texte' => 'Veuillez renseigner le nom, le prénom, l\'e-mail et le mot de passe.',
                     ];
                 } else {
-                    // Vérifie que l'adresse e-mail n'est pas déjà utilisée
                     $stmtCheck = $pdo->prepare('SELECT COUNT(*) FROM utilisateur WHERE email = :email');
                     $stmtCheck->execute(['email' => $email]);
 
@@ -496,7 +572,6 @@ $messageFeedback = null;
                         'id_role'        => $roleId,
                     ]);
 
-                    // Met à jour le mot de passe uniquement si un nouveau a été saisi
                     if ($mdpBrut !== '') {
                         $stmtPwd = $pdo->prepare('
                             UPDATE utilisateur SET mdp = :mdp
@@ -543,7 +618,6 @@ $messageFeedback = null;
             }
         }
 
-        // 2. Récupère l'utilisateur à pré-remplir dans le formulaire si ?edit=ID est présent
         $utilisateurEdition = null;
         if (isset($_GET['edit']) && (int) $_GET['edit'] > 0) {
             $stmtEdit = $pdo->prepare('
@@ -559,7 +633,6 @@ $messageFeedback = null;
             $utilisateurEdition = $stmtEdit->fetch() ?: null;
         }
 
-        // 3. Liste des utilisateurs de ce rôle (avec compteur de voyages/réservations)
         if ($estGuide) {
             $stmtListe = $pdo->prepare('
                 SELECT
@@ -591,6 +664,7 @@ $messageFeedback = null;
         $adminName = $common['adminName'];
         $nbEnAttente = $common['nbEnAttente'];
         $nbIncidentsActifs = $common['nbIncidentsActifs'];
+        $nbMessagesNonTraites = $common['nbMessagesNonTraites'];
 
         require BASE_PATH . '/views/admin/' . $sectionSlug . '.php';
     }
@@ -601,18 +675,19 @@ $messageFeedback = null;
      */
     public function circuits(): void
     {
+        AuthService::requireRole('admin');
+
         $pdo = getDB();
         $messageFeedback = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['form_type'])) {
             $formType = $_POST['form_type'];
 
-            // 1. Création d'un nouveau circuit dans le catalogue
             if ($formType === 'creer_circuit') {
-                $libelle = trim((string) ($_POST['libelle'] ?? ''));
-                $lieu = trim((string) ($_POST['lieu'] ?? ''));
-                $prix = (float) ($_POST['prix'] ?? 0);
-                $duree = (int) ($_POST['duree'] ?? 0);
+                $libelle     = trim((string) ($_POST['libelle'] ?? ''));
+                $lieu        = trim((string) ($_POST['lieu'] ?? ''));
+                $prix        = (float) ($_POST['prix'] ?? 0);
+                $duree       = (int) ($_POST['duree'] ?? 0);
                 $idTransport = !empty($_POST['id_transport']) ? (int) $_POST['id_transport'] : null;
 
                 if ($libelle === '' || $lieu === '' || $prix <= 0 || $duree <= 0) {
@@ -621,87 +696,260 @@ $messageFeedback = null;
                         'texte' => 'Veuillez renseigner le nom, le lieu, un prix et une durée valides.',
                     ];
                 } else {
-                    $stmt = $pdo->prepare('
-                        INSERT INTO circuit (libelle, lieu, prix, duree, id_transport)
-                        VALUES (:libelle, :lieu, :prix, :duree, :id_transport)
-                    ');
-                    $stmt->execute([
-                        'libelle'      => $libelle,
-                        'lieu'         => $lieu,
-                        'prix'         => $prix,
-                        'duree'        => $duree,
-                        'id_transport' => $idTransport,
-                    ]);
+                    try {
+                        $fichierImage = $_FILES['image_circuit'] ?? [];
+                        $extensionImage = null;
+                        $tmpImage = null;
 
-                    $messageFeedback = [
-                        'type'  => 'success',
-                        'texte' => 'Le circuit « ' . $libelle . ' » a bien été ajouté au catalogue.',
-                    ];
+                        if (!empty($fichierImage['name'])) {
+                            $erreurUpload = (int) ($fichierImage['error'] ?? UPLOAD_ERR_NO_FILE);
+
+                            if ($erreurUpload !== UPLOAD_ERR_OK) {
+                                if ($erreurUpload !== UPLOAD_ERR_NO_FILE) {
+                                    throw new RuntimeException('Erreur lors du transfert de l’image.');
+                                }
+                            } else {
+                                $tmpImage = (string) ($fichierImage['tmp_name'] ?? '');
+                                if ($tmpImage === '' || !is_uploaded_file($tmpImage)) {
+                                    throw new RuntimeException('Fichier temporaire introuvable (vérifiez upload_max_filesize et post_max_size).');
+                                }
+
+                                $typesAutorises = [
+                                    'image/jpeg' => 'jpg',
+                                    'image/png'  => 'png',
+                                    'image/webp' => 'webp',
+                                ];
+
+                                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                                $mimeType = $finfo->file($tmpImage) ?: '';
+
+                                if (!isset($typesAutorises[$mimeType])) {
+                                    throw new RuntimeException('Format d’image non autorisé (JPG, PNG ou WEBP uniquement).');
+                                }
+                                if ((int) ($fichierImage['size'] ?? 0) > 5 * 1024 * 1024) {
+                                    throw new RuntimeException('L’image dépasse la taille maximale autorisée (5 Mo).');
+                                }
+
+                                $extensionImage = $typesAutorises[$mimeType];
+                            }
+                        }
+
+                        $stmt = $pdo->prepare('
+                            INSERT INTO circuit (libelle, lieu, prix, duree, id_transport)
+                            VALUES (:libelle, :lieu, :prix, :duree, :id_transport)
+                        ');
+                        $stmt->execute([
+                            'libelle'      => $libelle,
+                            'lieu'         => $lieu,
+                            'prix'         => $prix,
+                            'duree'        => $duree,
+                            'id_transport' => $idTransport,
+                        ]);
+
+                        $idCircuit = (int) $pdo->lastInsertId();
+
+                        if ($extensionImage !== null && $tmpImage !== null) {
+                            $dossierCible = BASE_PATH . '/assets/img/circuits';
+                            if (!is_dir($dossierCible) && !mkdir($dossierCible, 0775, true) && !is_dir($dossierCible)) {
+                                throw new RuntimeException('Impossible de créer le dossier assets/img/circuits.');
+                            }
+
+                            foreach (glob($dossierCible . '/circuit-' . $idCircuit . '.*') ?: [] as $ancienFichier) {
+                                if (is_file($ancienFichier)) {
+                                    unlink($ancienFichier);
+                                }
+                            }
+
+                            $nomImage = 'circuit-' . $idCircuit . '.' . $extensionImage;
+                            if (!move_uploaded_file($tmpImage, $dossierCible . '/' . $nomImage)) {
+                                throw new RuntimeException('Échec de l’enregistrement de l’image.');
+                            }
+
+                            $stmtImg = $pdo->prepare('
+                                UPDATE circuit SET image = :image WHERE id_circuit = :id
+                            ');
+                            $stmtImg->execute([
+                                'image' => $nomImage,
+                                'id'    => $idCircuit,
+                            ]);
+                        }
+
+                        $messageFeedback = [
+                            'type'  => 'success',
+                            'texte' => 'Le circuit « ' . $libelle . ' » (#' . $idCircuit . ') a bien été ajouté au catalogue.',
+                        ];
+                    } catch (RuntimeException $e) {
+                        $messageFeedback = [
+                            'type'  => 'danger',
+                            'texte' => $e->getMessage(),
+                        ];
+                    }
                 }
-            }
-
-            // 2. Planification d'un voyage (départ daté lié à un circuit)
-            elseif ($formType === 'planifier_voyage') {
-                $idCircuit = (int) ($_POST['id_circuit'] ?? 0);
+            } elseif ($formType === 'planifier_voyage') {
+                $idCircuit     = (int) ($_POST['id_circuit'] ?? 0);
                 $libelleGroupe = trim((string) ($_POST['libelle_groupe'] ?? ''));
-                $dateDebut = trim((string) ($_POST['date_debut'] ?? ''));
-                $dateFin = trim((string) ($_POST['date_fin'] ?? ''));
-                $whatsapp = trim((string) ($_POST['numero_whatsapp'] ?? ''));
-                $idGuide = (int) ($_POST['id_guide'] ?? 0);
+                $dateDebut     = trim((string) ($_POST['date_debut'] ?? ''));
+                $dateFin       = trim((string) ($_POST['date_fin'] ?? ''));
+                $whatsapp      = trim((string) ($_POST['numero_whatsapp'] ?? ''));
+                $idGuide       = (int) ($_POST['id_guide'] ?? 0);
 
-                if ($idCircuit <= 0 || $libelleGroupe === '' || $dateDebut === '' || $dateFin === '' || $idGuide <= 0) {
+                if ($idCircuit <= 0 || $libelleGroupe === '' || $dateDebut === '' || $idGuide <= 0) {
                     $messageFeedback = [
                         'type'  => 'danger',
-                        'texte' => 'Veuillez choisir un circuit, un guide, un libellé et les dates du voyage.',
-                    ];
-                } elseif ($dateFin < $dateDebut) {
-                    $messageFeedback = [
-                        'type'  => 'danger',
-                        'texte' => 'La date de fin doit être postérieure à la date de début.',
+                        'texte' => 'Veuillez choisir un circuit, un guide, un libellé et une date de début.',
                     ];
                 } else {
-                    $stmt = $pdo->prepare('
-                        INSERT INTO groupe (libelle, date_debut, date_fin, numero_whatsapp, id_guide, id_circuit)
-                        VALUES (:libelle, :date_debut, :date_fin, :whatsapp, :id_guide, :id_circuit)
-                    ');
-                    $stmt->execute([
-                        'libelle'    => $libelleGroupe,
-                        'date_debut' => $dateDebut,
-                        'date_fin'   => $dateFin,
-                        'whatsapp'   => $whatsapp !== '' ? $whatsapp : null,
-                        'id_guide'   => $idGuide,
-                        'id_circuit' => $idCircuit,
-                    ]);
+                    $stmtDuree = $pdo->prepare('SELECT duree FROM circuit WHERE id_circuit = :id LIMIT 1');
+                    $stmtDuree->execute(['id' => $idCircuit]);
+                    $dureeCircuit = (int) ($stmtDuree->fetchColumn() ?: 0);
 
+                    if ($dureeCircuit <= 0) {
+                        $messageFeedback = [
+                            'type'  => 'danger',
+                            'texte' => 'Circuit introuvable ou durée invalide.',
+                        ];
+                    } else {
+                        $dtDebut = DateTimeImmutable::createFromFormat('Y-m-d', $dateDebut);
+                        if (!$dtDebut) {
+                            $messageFeedback = [
+                                'type'  => 'danger',
+                                'texte' => 'La date de début est invalide.',
+                            ];
+                        } else {
+                            $joursAjoutes = max(0, $dureeCircuit - 1);
+                            $dateFinAuto  = $dtDebut->modify('+' . $joursAjoutes . ' days')->format('Y-m-d');
+
+                            if ($dateFin === '' || $dateFin < $dateDebut) {
+                                $dateFin = $dateFinAuto;
+                            }
+
+                            $stmt = $pdo->prepare('
+                                INSERT INTO groupe (libelle, date_debut, date_fin, numero_whatsapp, id_guide, id_circuit)
+                                VALUES (:libelle, :date_debut, :date_fin, :whatsapp, :id_guide, :id_circuit)
+                            ');
+                            $stmt->execute([
+                                'libelle'    => $libelleGroupe,
+                                'date_debut' => $dateDebut,
+                                'date_fin'   => $dateFin,
+                                'whatsapp'   => $whatsapp !== '' ? $whatsapp : null,
+                                'id_guide'   => $idGuide,
+                                'id_circuit' => $idCircuit,
+                            ]);
+
+                            $messageFeedback = [
+                                'type'  => 'success',
+                                'texte' => 'Le voyage « ' . $libelleGroupe . ' » a bien été planifié (fin prévue le ' . $dateFin . ').',
+                            ];
+                        }
+                    }
+                }
+            } elseif ($formType === 'supprimer_voyage') {
+                $idGroupe = (int) ($_POST['id_groupe'] ?? 0);
+
+                if ($idGroupe <= 0) {
                     $messageFeedback = [
-                        'type'  => 'success',
-                        'texte' => 'Le voyage « ' . $libelleGroupe . ' » a bien été planifié.',
+                        'type'  => 'danger',
+                        'texte' => 'Voyage introuvable.',
                     ];
+                } else {
+                    try {
+                        $stmt = $pdo->prepare('DELETE FROM groupe WHERE id_groupe = :id');
+                        $stmt->execute(['id' => $idGroupe]);
+
+                        if ($stmt->rowCount() > 0) {
+                            $messageFeedback = [
+                                'type'  => 'success',
+                                'texte' => 'Le voyage planifié a bien été supprimé.',
+                            ];
+                        } else {
+                            $messageFeedback = [
+                                'type'  => 'danger',
+                                'texte' => 'Aucun voyage trouvé avec cet identifiant.',
+                            ];
+                        }
+                    } catch (PDOException $e) {
+                        $messageFeedback = [
+                            'type'  => 'danger',
+                            'texte' => 'Impossible de supprimer ce voyage : des réservations ou incidents y sont rattachés.',
+                        ];
+                    }
+                }
+            } elseif ($formType === 'supprimer_circuit') {
+                $idCircuit = (int) ($_POST['id_circuit'] ?? 0);
+
+                if ($idCircuit <= 0) {
+                    $messageFeedback = [
+                        'type'  => 'danger',
+                        'texte' => 'Circuit introuvable.',
+                    ];
+                } else {
+                    try {
+                        $stmtCc = $pdo->prepare('DELETE FROM circuit_categorie WHERE id_circuit = :id');
+                        $stmtCc->execute(['id' => $idCircuit]);
+
+                        $stmt = $pdo->prepare('DELETE FROM circuit WHERE id_circuit = :id');
+                        $stmt->execute(['id' => $idCircuit]);
+
+                        if ($stmt->rowCount() > 0) {
+                            $dossierImages = BASE_PATH . '/assets/img/circuits';
+                            foreach (glob($dossierImages . '/circuit-' . $idCircuit . '.*') ?: [] as $fichierImage) {
+                                if (is_file($fichierImage)) {
+                                    unlink($fichierImage);
+                                }
+                            }
+
+                            $messageFeedback = [
+                                'type'  => 'success',
+                                'texte' => 'Le circuit a bien été supprimé du catalogue.',
+                            ];
+                        } else {
+                            $messageFeedback = [
+                                'type'  => 'danger',
+                                'texte' => 'Aucun circuit trouvé avec cet identifiant.',
+                            ];
+                        }
+                    } catch (PDOException $e) {
+                        $messageFeedback = [
+                            'type'  => 'danger',
+                            'texte' => 'Impossible de supprimer ce circuit : des voyages planifiés ou avis y sont rattachés.',
+                        ];
+                    }
                 }
             }
         }
 
-        // Données pour les listes déroulantes et tableaux
         $transports = $pdo->query('SELECT * FROM transport ORDER BY id_transport ASC')->fetchAll();
 
-        $guides = $pdo->query('
-            SELECT id_utilisateur, prenom, nom
-            FROM utilisateur
-            WHERE id_role = 2
-            ORDER BY nom ASC, prenom ASC
-        ')->fetchAll();
-
         $circuits = $pdo->query('
-            SELECT c.*, COUNT(g.id_groupe) AS nb_departs
+            SELECT
+                c.id_circuit,
+                c.libelle,
+                c.lieu,
+                c.prix,
+                c.duree,
+                c.image,
+                c.id_transport,
+                COUNT(g.id_groupe) AS nb_departs
             FROM circuit c
             LEFT JOIN groupe g ON g.id_circuit = c.id_circuit
             GROUP BY c.id_circuit
             ORDER BY c.id_circuit DESC
         ')->fetchAll();
 
+        $guides = $pdo->query('
+            SELECT id_utilisateur, nom, prenom
+            FROM utilisateur
+            WHERE id_role = 2
+            ORDER BY nom ASC, prenom ASC
+        ')->fetchAll();
+
         $voyages = $pdo->query('
             SELECT
-                g.*,
+                g.id_groupe,
+                g.libelle,
+                g.date_debut,
+                g.date_fin,
+                g.numero_whatsapp,
                 c.libelle AS circuit_libelle,
                 c.lieu,
                 c.prix,
@@ -713,102 +961,16 @@ $messageFeedback = null;
             LEFT JOIN utilisateur u ON u.id_utilisateur = g.id_guide
             LEFT JOIN reservation r ON r.id_groupe = g.id_groupe
             GROUP BY g.id_groupe
-            ORDER BY g.date_debut DESC
+            ORDER BY g.date_debut DESC, g.id_groupe DESC
         ')->fetchAll();
 
         $common = $this->getCommonData($pdo);
         $adminName = $common['adminName'];
         $nbEnAttente = $common['nbEnAttente'];
         $nbIncidentsActifs = $common['nbIncidentsActifs'];
+        $nbMessagesNonTraites = $common['nbMessagesNonTraites'];
 
         $pageTitle = 'Circuits & Voyages — Admin Agence60+';
         require BASE_PATH . '/views/admin/circuits.php';
-    }
-    /**
-     * Page Paramètres de l'administrateur (coordonnées + mot de passe).
-     */
-    public function parametres(): void
-    {
-        $pdo = getDB();
-$userId = (int) (
-    $_SESSION['user']['id_utilisateur']
-    ?? $_SESSION['user']['id']
-    ?? $_SESSION['utilisateur']['id_utilisateur']
-    ?? $_SESSION['user_id']
-    ?? $_SESSION['id_utilisateur']
-    ?? 0
-);
-
-// Repli tant que l'authentification n'est pas mergée : récupère le compte Admin principal
-if ($userId <= 0) {
-    $stmtAdminId = $pdo->query("SELECT id_utilisateur FROM utilisateur WHERE email = 'admin@agence60.fr' OR id_utilisateur = 1 ORDER BY id_utilisateur ASC LIMIT 1");
-    $userId = (int) $stmtAdminId->fetchColumn();
-}        $messageFeedback = null;
-
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['param_action']) && $userId > 0) {
-            if ($_POST['param_action'] === 'profil') {
-                $prenom = trim((string) ($_POST['prenom'] ?? ''));
-                $nom = trim((string) ($_POST['nom'] ?? ''));
-                $email = trim((string) ($_POST['email'] ?? ''));
-                $tel = trim((string) ($_POST['tel'] ?? ''));
-
-                if ($prenom === '' || $nom === '' || $email === '') {
-                    $messageFeedback = ['type' => 'danger', 'texte' => 'Le prénom, le nom et l\'e-mail sont obligatoires.'];
-                } else {
-                    $stmt = $pdo->prepare('
-                        UPDATE utilisateur SET prenom = :prenom, nom = :nom, email = :email, tel = :tel
-                        WHERE id_utilisateur = :id
-                    ');
-                    $stmt->execute([
-                        'prenom' => $prenom,
-                        'nom'    => $nom,
-                        'email'  => $email,
-                        'tel'    => $tel !== '' ? $tel : null,
-                        'id'     => $userId,
-                    ]);
-
-                    if (isset($_SESSION['user'])) {
-                        $_SESSION['user']['prenom'] = $prenom;
-                        $_SESSION['user']['nom'] = $nom;
-                        $_SESSION['user']['email'] = $email;
-                    }
-
-                    $messageFeedback = ['type' => 'success', 'texte' => 'Vos coordonnées ont bien été mises à jour.'];
-                }
-            } elseif ($_POST['param_action'] === 'mot_de_passe') {
-                $actuel = (string) ($_POST['mdp_actuel'] ?? '');
-                $nouveau = (string) ($_POST['mdp_nouveau'] ?? '');
-                $confirm = (string) ($_POST['mdp_confirmation'] ?? '');
-
-                $stmtMdp = $pdo->prepare('SELECT mdp FROM utilisateur WHERE id_utilisateur = :id LIMIT 1');
-                $stmtMdp->execute(['id' => $userId]);
-                $hashActuel = (string) $stmtMdp->fetchColumn();
-
-                if (!password_verify($actuel, $hashActuel)) {
-                    $messageFeedback = ['type' => 'danger', 'texte' => 'Le mot de passe actuel est incorrect.'];
-                } elseif (strlen($nouveau) < 6 || $nouveau !== $confirm) {
-                    $messageFeedback = ['type' => 'danger', 'texte' => 'Le nouveau mot de passe doit contenir au moins 6 caractères et être identique.'];
-                } else {
-                    $stmtUpd = $pdo->prepare('UPDATE utilisateur SET mdp = :mdp WHERE id_utilisateur = :id');
-                    $stmtUpd->execute([
-                        'mdp' => password_hash($nouveau, PASSWORD_DEFAULT),
-                        'id'  => $userId,
-                    ]);
-                    $messageFeedback = ['type' => 'success', 'texte' => 'Votre mot de passe a été modifié.'];
-                }
-            }
-        }
-
-        $stmtUser = $pdo->prepare('SELECT id_utilisateur, prenom, nom, email, tel FROM utilisateur WHERE id_utilisateur = :id LIMIT 1');
-        $stmtUser->execute(['id' => $userId]);
-        $utilisateur = $stmtUser->fetch() ?: [];
-
-        $common = $this->getCommonData($pdo);
-        $adminName = $common['adminName'];
-        $nbEnAttente = $common['nbEnAttente'];
-        $nbIncidentsActifs = $common['nbIncidentsActifs'];
-
-        $pageTitle = 'Paramètres — Admin Agence60+';
-        require BASE_PATH . '/views/admin/parametres.php';
     }
 }

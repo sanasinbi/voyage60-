@@ -5,10 +5,12 @@ $activeMenu = 'dashboard';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
 
+$idReservation = (int) ($reservation['id_reservation'] ?? 0);
 $nomClient = trim(($reservation['client_prenom'] ?? '') . ' ' . ($reservation['client_nom'] ?? ''));
 $circuitTitre = $reservation['circuit_libelle'] ?: $reservation['groupe_libelle'];
 $justificatif = trim((string) ($reservation['justificatif'] ?? ''));
 $st = $reservation['statut_reservation'] ?? 'En attente';
+$urlJustificatif = $baseUrl . '/index.php?page=justificatif&id=' . $idReservation;
 ?>
 
 <style>
@@ -114,6 +116,12 @@ $st = $reservation['statut_reservation'] ?? 'En attente';
         margin-bottom: 1.5rem;
     }
 
+    .doc-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+
     .btn-doc {
         padding: 0.55rem 1rem;
         background-color: #FFFFFF;
@@ -181,7 +189,7 @@ $st = $reservation['statut_reservation'] ?? 'En attente';
 <a class="back-link" href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin">← Retour aux réservations</a>
 
 <div class="detail-header">
-    <h1>Dossier réservation #<?= (int) $reservation['id_reservation'] ?></h1>
+    <h1>Dossier réservation #<?= $idReservation ?></h1>
     <strong>Statut actuel : <?= htmlspecialchars($st) ?></strong>
 </div>
 
@@ -227,18 +235,25 @@ $st = $reservation['statut_reservation'] ?? 'En attente';
         <span><?= $justificatif !== '' ? htmlspecialchars($justificatif) : 'Aucun fichier joint par le client.' ?></span>
     </div>
 
-    <?php if ($justificatif !== ''): ?>
-        <a class="btn-doc"
-           href="<?= htmlspecialchars($baseUrl) ?>/uploads/justificatifs/<?= rawurlencode($justificatif) ?>"
-           target="_blank" rel="noopener">
-            Voir le document
-        </a>
+    <?php if ($justificatif !== '' && $idReservation > 0): ?>
+        <div class="doc-actions">
+            <a class="btn-doc"
+               href="<?= htmlspecialchars($urlJustificatif) ?>"
+               target="_blank" rel="noopener noreferrer">
+                Voir le document
+            </a>
+            <a class="btn-doc"
+               href="<?= htmlspecialchars($urlJustificatif) ?>"
+               download="<?= htmlspecialchars(basename($justificatif)) ?>">
+                Télécharger
+            </a>
+        </div>
     <?php endif; ?>
 </section>
 
 <!-- Barre de décision Admin -->
 <form class="decision-bar" method="POST"
-      action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=reservation&amp;id=<?= (int) $reservation['id_reservation'] ?>">
+      action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=reservation&amp;id=<?= $idReservation ?>">
     <div>
         <strong>Décision de l'agence :</strong>
         <span>Vérifiez l'identité du voyageur avant de confirmer la place.</span>

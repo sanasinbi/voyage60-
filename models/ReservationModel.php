@@ -54,10 +54,11 @@ class ReservationModel
     }
 
     /** Le client a-t-il déjà une réservation (non annulée) sur ce groupe ? */
+
     public function existeReservation(int $idGroupe, int $idUtilisateur): bool
     {
         $sql = "SELECT COUNT(*) FROM reservation
-                WHERE id_groupe = :g AND id_utilisateur = :u AND statut_reservation <> :annulee";
+                WHERE id_groupe = :g AND id_utilisateur = :u AND statut_reservation NOT IN (:annulee, 'Refusée')";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':g' => $idGroupe, ':u' => $idUtilisateur, ':annulee' => self::STATUT_ANNULEE]);
         return (int) $stmt->fetchColumn() > 0;
