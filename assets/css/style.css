@@ -202,6 +202,299 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 }
 
 /* ============================================================
+   PAGE "TOUS NOS CIRCUITS" (liste)
+   ============================================================ */
+
+/* Texte réservé aux lecteurs d'écran (à ne définir qu'une fois dans le fichier :
+   supprimez ce bloc s'il existe déjà plus haut ou dans le CSS du collègue) */
+.sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.catalogue { padding: 2.5rem 0 1rem; }
+
+/* Grand panneau blanc avec ombre douce */
+.catalogue-panneau {
+    background: var(--carte);
+    border-radius: 12px;
+    padding: 2.5rem;
+    box-shadow: 0 3px 16px rgba(44, 62, 80, .10);
+}
+
+.catalogue-panneau h1 {
+    font-size: 2.5rem; font-weight: 700; line-height: 1.2;
+    color: var(--bordeaux); margin: 0 0 .5rem;
+}
+.catalogue-resume { margin: 0 0 1.5rem; }
+.lien-reinit { margin-left: .75rem; color: var(--bordeaux); font-weight: 600; }
+.catalogue-vide { text-align: center; padding: 2rem 0; }
+
+/* ---------- Une ligne = un circuit (2 colonnes) ---------- */
+.circuit-ligne {
+    display: grid;
+    grid-template-columns: 1fr 1fr;      /* texte | image */
+    gap: 2rem;
+    align-items: center;
+    padding: 1.75rem 0;
+    border-top: 1px solid #e4e1dc;
+}
+
+.circuit-infos h2 {
+    font-size: 1.5rem; font-weight: 600;
+    text-align: left; margin: 0 0 .75rem;
+}
+.circuit-details { list-style: none; margin: 0 0 1rem; padding: 0; }
+.circuit-details li { margin-bottom: .2rem; }
+.circuit-prix { margin: 0 0 1.25rem; }
+.circuit-prix strong { font-size: 1.4rem; color: var(--bordeaux); }
+
+/* Image : même cadre pour tous, recadrée sans déformation quel que soit le format */
+.circuit-image {
+    display: block; width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover; object-position: center;
+    border-radius: 16px;
+    background: #e4e1dc;
+}
+.circuit-image--vide { background: #eef1f5; }   /* bloc gris si pas de photo */
+
+/* Bouton "Réserver ce circuit" : contour bordeaux, rempli au survol */
+.btn-reserver {
+    display: inline-block;
+    padding: 12px 28px; min-height: 48px;      /* grande zone de clic */
+    font-weight: 600; font-size: 18px;
+    color: var(--bordeaux); background: transparent;
+    border: 2px solid var(--bordeaux); border-radius: 999px;
+    text-decoration: none;
+    transition: background .2s, color .2s;
+}
+.btn-reserver:hover { background: var(--bordeaux); color: #fff; }
+
+/* ---------- Mobile : une colonne, image au-dessus du texte ---------- */
+@media (max-width: 800px) {
+    .catalogue-panneau { padding: 1.5rem; }
+    .catalogue-panneau h1 { font-size: 2rem; }       /* reste au-dessus de 32px */
+    .circuit-ligne { grid-template-columns: 1fr; gap: 1rem; }
+    .circuit-media { order: -1; }                    /* l'image passe en premier */
+}
+/* ============================================================
+   PAGE DÉTAIL D'UN CIRCUIT + RÉSERVATION
+   ============================================================ */
+.detail { padding: 2.5rem 0 1rem; }
+.detail-panneau {
+    background: var(--carte); border-radius: 12px; padding: 2.5rem;
+    box-shadow: 0 3px 16px rgba(44, 62, 80, .10);
+}
+.detail-panneau h1 {
+    font-size: 2.5rem; font-weight: 700; line-height: 1.2;
+    color: var(--bordeaux); margin: 0 0 1.5rem;
+}
+.detail-panneau h2 { text-align: left; font-size: 1.5rem; margin: 0 0 .75rem; }
+
+/* Grande image : même cadre quel que soit le format du fichier */
+.detail-hero { margin: 0 0 2rem; }
+.detail-hero img, .detail-hero .vide {
+    display: block; width: 100%; aspect-ratio: 21 / 9;
+    object-fit: cover; object-position: center;
+    border-radius: 16px; background: #eef1f5;
+}
+
+.detail-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+.detail .btn { display: inline-block; text-decoration: none; text-align: center; }
+
+.section-detail { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e4e1dc; }
+
+/* ---------- Programme jour par jour ---------- */
+.programme { list-style: none; margin: 0; padding: 0; }
+.jour {
+    display: grid; grid-template-columns: 150px 1fr; gap: 1.25rem;
+    align-items: center; padding: 1.1rem 0; border-top: 1px solid #efece6;
+}
+.jour:first-child { border-top: 0; }
+.jour-image {
+    width: 150px; height: 110px; object-fit: cover;
+    border-radius: 12px; background: #eef1f5;
+}
+.jour-image--vide { display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.jour-numero {
+    display: inline-block; margin-bottom: .25rem; padding: 2px 14px;
+    background: var(--bordeaux); color: #fff; font-size: 16px; font-weight: 700;
+    border-radius: 999px;
+}
+.jour h3 { margin: 0 0 .25rem; font-size: 1.25rem; color: var(--bordeaux); }
+.jour p  { margin: 0; }
+
+/* ---------- Formulaire de réservation ---------- */
+.departs { border: 2px solid #e4e1dc; border-radius: 12px; padding: 1rem 1.25rem; margin: 0 0 1.5rem; }
+.departs legend { padding: 0 .5rem; font-weight: 700; color: var(--bordeaux); }
+.depart-option { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; cursor: pointer; }
+.depart-option input { width: 24px; height: 24px; accent-color: var(--bordeaux); }
+
+.champ-fichier { margin-bottom: 1.5rem; }
+.champ-fichier label { display: block; margin-bottom: .4rem; font-weight: 700; color: var(--bordeaux); }
+.champ-fichier input[type="file"] {
+    width: 100%; padding: .7rem; font-size: 18px;
+    background: #fff; border: 2px dashed #c9c5be; border-radius: var(--rayon);
+}
+.aide { margin: .5rem 0 0; font-size: 16px; }
+
+/* Messages de succès et d'erreur */
+.message { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border-radius: var(--rayon); font-weight: 600; }
+.message--succes { background: #e8f6ee; border: 2px solid var(--succes); color: #1b6b3a; }
+.message--erreur { background: #fdecee; border: 2px solid var(--bordeaux); color: var(--bordeaux); }
+
+.connexion-requise { padding: 1.5rem; text-align: center; background: #faf7f0; border-radius: 12px; }
+.connexion-requise .btn, .connexion-requise .btn-reserver { margin: .25rem; }
+
+/* ---------- Comment réserver : 3 étapes ---------- */
+.etapes-zone { padding: 3rem 0 1rem; }
+.etapes {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    list-style: none; margin: 0; padding: 0; text-align: center;
+}
+.etape-icone {
+    display: flex; align-items: center; justify-content: center;
+    width: 72px; height: 72px; margin: 0 auto .75rem; font-size: 2rem;
+    background: #fff; border: 3px solid var(--or); border-radius: 50%;
+}
+.etape h3 { margin: 0 0 .4rem; font-size: 1.25rem; color: var(--bordeaux); }
+.etape p  { margin: 0; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 800px) {
+    .detail-panneau { padding: 1.5rem; }
+    .detail-panneau h1 { font-size: 2rem; }       /* reste au-dessus de 32px */
+    .detail-colonnes { grid-template-columns: 1fr; gap: 1rem; }
+    .jour { grid-template-columns: 1fr; }
+    .jour-image { width: 100%; height: 180px; }
+    .etapes { grid-template-columns: 1fr; }
+}
+/* ============================================================
+   PAGE "MES RÉSERVATIONS"
+   ============================================================ */
+
+/* ---------- Pastille de statut ---------- */
+.statut {
+    display: inline-block; margin: 0 0 .75rem; padding: 4px 16px;
+    font-size: 16px; font-weight: 700;
+    border: 2px solid; border-radius: 999px;
+}
+.statut--attente   { background: #fbf3d5; border-color: var(--or);      color: #5c4500; }
+.statut--confirmee { background: #e8f6ee; border-color: var(--succes);  color: #1b6b3a; }
+.statut--annulee   { background: #fdecee; border-color: var(--bordeaux); color: var(--bordeaux); }
+.statut--termine   { background: #eef1f5; border-color: #c9c5be;        color: var(--texte); }
+
+/* ---------- Boutons d'action ---------- */
+.actions-reservation { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; }
+
+.btn-whatsapp {
+    display: inline-block; padding: 12px 28px; min-height: 48px;
+    font-weight: 600; font-size: 18px; text-decoration: none;
+    color: #1b6b3a; background: transparent;
+    border: 2px solid var(--succes); border-radius: 999px;
+    transition: background .2s, color .2s;
+}
+.btn-whatsapp:hover { background: #1b6b3a; border-color: #1b6b3a; color: #fff; }
+
+/* Annulation : le résumé du <details> ressemble à un bouton */
+.annulation summary { list-style: none; cursor: pointer; }
+.annulation summary::-webkit-details-marker { display: none; }
+.btn-annuler {
+    display: inline-block; padding: 12px 28px; min-height: 48px;
+    font-weight: 600; font-size: 18px;
+    color: var(--texte); background: transparent;
+    border: 2px solid var(--texte); border-radius: 999px;
+}
+.btn-annuler:hover { background: var(--texte); color: #fff; }
+.annulation summary:focus-visible { outline: 4px solid var(--bordeaux); outline-offset: 3px; }
+
+.annulation-confirm {
+    margin-top: .75rem; padding: 1rem 1.25rem; max-width: 460px;
+    background: #fdecee; border: 2px solid var(--bordeaux); border-radius: 12px;
+}
+.annulation-confirm p { margin: 0 0 .75rem; }
+.btn-confirmer {
+    padding: 12px 24px; min-height: 48px;
+    font: 600 18px 'Inter', Arial, sans-serif;
+    color: #fff; background: var(--bordeaux);
+    border: 2px solid var(--bordeaux); border-radius: var(--rayon); cursor: pointer;
+}
+.btn-confirmer:hover { background: #5c0017; border-color: #5c0017; }
+
+.note-annulation { margin: 0; font-size: 16px; font-style: italic; }
+/* ============================================================
+   PAGE "MON PROFIL" ET MENU DU COMPTE
+   ============================================================ */
+
+/* ---------- Menu Mes réservations | Mon profil ---------- */
+.menu-compte {
+    display: flex; flex-wrap: wrap; gap: .5rem;
+    margin: 0 0 1rem; border-bottom: 2px solid #e4e1dc;
+}
+.menu-compte a {
+    padding: 12px 22px; margin-bottom: -2px;
+    font-weight: 600; color: var(--texte); text-decoration: none;
+    border-bottom: 4px solid transparent;
+}
+.menu-compte a:hover { color: var(--bordeaux); }
+.menu-compte a[aria-current="page"] { color: var(--bordeaux); border-bottom-color: var(--bordeaux); }
+.menu-compte a:focus-visible { outline: 4px solid var(--bordeaux); outline-offset: 3px; }
+
+/* ---------- Blocs du profil ---------- */
+.bloc-profil { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid #e4e1dc; }
+.bloc-profil h2 { text-align: left; font-size: 1.5rem; margin: 0 0 1rem; }
+
+/* ---------- Formulaires ---------- */
+.form-profil {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1.5rem; max-width: 720px;
+}
+.champ-form { display: flex; flex-direction: column; }
+.champ-form--large { grid-column: 1 / -1; }
+.champ-form label { margin-bottom: .35rem; font-weight: 700; color: var(--bordeaux); }
+.champ-form input[type="text"], .champ-form input[type="email"], .champ-form input[type="tel"],
+.champ-form input[type="date"], .champ-form input[type="password"] {
+    min-height: 52px; padding: 12px 14px;
+    font: 18px 'Inter', Arial, sans-serif; color: var(--texte);
+    background: #fff; border: 2px solid #c9c5be; border-radius: var(--rayon);
+}
+.champ-form input:focus-visible { outline: 4px solid var(--bordeaux); outline-offset: 2px; border-color: var(--bordeaux); }
+.form-profil .btn { grid-column: 1 / -1; justify-self: start; }
+.form-profil .aide { margin: -.5rem 0 0; }
+
+/* ---------- Suppression du compte ---------- */
+.zone-danger {
+    padding: 1.5rem; background: #fdf6f7;
+    border: 2px solid var(--bordeaux); border-radius: 12px;
+}
+.zone-danger > p { margin-top: 0; }
+.zone-danger .annulation-confirm { max-width: 560px; background: #fff; }
+.checkbox-confirm { display: flex; align-items: flex-start; gap: .75rem; margin: 1rem 0; cursor: pointer; }
+.checkbox-confirm input { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--bordeaux); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 700px) {
+    .form-profil { grid-template-columns: 1fr; }
+    .menu-compte a { padding: 12px 14px; }
+}
+
+/* ============================================================
+   PAIEMENT (formulaire de réservation)
+   ============================================================ */
+.depart-option small { display: block; font-size: 16px; font-weight: 400; }
+
+.recap-montant {
+    margin: 0 0 1.5rem; padding: 1rem 1.25rem;
+    background: #faf7f0; border: 2px solid var(--or); border-radius: 12px;
+    font-size: 1.2rem;
+}
+.recap-montant strong { color: var(--bordeaux); font-size: 1.5rem; }
+.recap-montant small { display: block; font-size: 16px; }
+
+/* Bandeau "mode démonstration" */
+.note-demo { margin: .75rem 0 0; font-size: 16px; font-style: italic; }
    Formulaires : inscription, connexion, réservation
    ============================================================ */
 
