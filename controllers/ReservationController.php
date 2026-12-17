@@ -214,12 +214,13 @@ class ReservationController
 
         if ($paye) {
             $message = 'Votre réservation est enregistrée et votre paiement de ' . $prix . ' par carte bancaire est accepté'
-                     . (ReservationModel::PAIEMENT_SIMULE ? ' (mode démonstration : aucun prélèvement réel)' : '')
-                     . '. Elle reste « En attente » jusqu’à la vérification de votre justificatif.';
+                . (ReservationModel::PAIEMENT_SIMULE ? ' 
+                ' : '')
+                . '. Elle reste « En attente » jusqu’à la vérification de votre justificatif.';
         } else {
             $message = 'Votre réservation est enregistrée. Il vous reste ' . $prix . ' à régler par '
-                     . mb_strtolower($moyen) . ' : notre équipe vous communiquera les modalités. '
-                     . 'Elle reste « En attente » jusqu’à la vérification de votre justificatif.';
+                . mb_strtolower($moyen) . ' : notre équipe vous communiquera les modalités. '
+                . 'Elle reste « En attente » jusqu’à la vérification de votre justificatif.';
         }
         $this->retour($idCircuit, 'succes', $message);
     }
@@ -251,11 +252,13 @@ class ReservationController
                     $etat = ['Voyage terminé', 'termine'];
                 } elseif ($statut === ReservationModel::STATUT_VALIDEE) {
                     $etat = ['Confirmée', 'confirmee'];
+                } elseif ($statut === 'Refusée') {
+                    $etat = ['Refusée', 'annulee'];
                 } else {
                     $etat = ['En attente de validation', 'attente'];
                 }
 
-                $actif     = $statut !== ReservationModel::STATUT_ANNULEE && !$termine;
+                $actif = !in_array($statut, [ReservationModel::STATUT_ANNULEE, 'Refusée'], true) && !$termine;
                 $annulable = $actif && $this->peutAnnuler($statut, $r['date_debut']);
 
                 // Lien WhatsApp : seulement si la réservation est confirmée et le voyage pas fini
@@ -349,8 +352,10 @@ class ReservationController
                 $this->retourEspace('erreur', 'Cette réservation est déjà annulée.');
             }
             if (!$this->peutAnnuler($reservation['statut_reservation'], $reservation['date_debut'])) {
-                $this->retourEspace('erreur',
-                    'Annulation impossible en ligne : le départ a lieu dans moins de 7 jours. Contactez notre équipe.');
+                $this->retourEspace(
+                    'erreur',
+                    'Annulation impossible en ligne : le départ a lieu dans moins de 7 jours. Contactez notre équipe.'
+                );
             }
             if (!$model->annuler($idReservation, $idUtilisateur)) {
                 $this->retourEspace('erreur', 'L’annulation n’a pas pu être enregistrée. Merci de réessayer.');
@@ -359,7 +364,7 @@ class ReservationController
             // Si le client avait déjà payé, on le lui signale
             if ($reservation['statut_paiement'] === ReservationModel::PAIEMENT_PAYE) {
                 $message .= ' Votre paiement de ' . $this->formaterPrix((float) $reservation['montant'])
-                          . ' est signalé « à rembourser » : notre équipe vous contactera pour la suite.';
+                    . ' est signalé « à rembourser » : notre équipe vous contactera pour la suite.';
             }
         } catch (Throwable $e) {
             // Débogage : décommentez la ligne suivante
