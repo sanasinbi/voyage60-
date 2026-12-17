@@ -5,6 +5,42 @@
 // Une vue ne fait QUE de l'affichage (aucun SQL ici).
 // ============================================================
 require BASE_PATH . '/views/partials/header.php';
+
+/**
+ * Retourne le nom de fichier image d'un circuit dans assets/img/circuits/,
+ * en priorité depuis $imageEnBase, puis via le motif "circuit-<id>.*".
+ */
+function trouverImageCircuit(int $idCircuit, ?string $imageEnBase): ?string
+{
+    $dossier = BASE_PATH . '/assets/img/circuits/';
+
+    // 1. Si une image est enregistrée en base et existe sur le disque
+    if (!empty($imageEnBase)) {
+        $nomBase = basename($imageEnBase);
+        if (is_file($dossier . $nomBase)) {
+            return $nomBase;
+        }
+    }
+
+    if ($idCircuit > 0) {
+        // 2. Sinon, cherche "circuit-<id>" avec n'importe quelle extension
+        $motif = $dossier . 'circuit-' . $idCircuit . '.*';
+        $fichiers = glob($motif, GLOB_NOSORT) ?: [];
+
+        foreach ($fichiers as $chemin) {
+            if (is_file($chemin)) {
+                return basename($chemin);
+            }
+        }
+
+        // 3. Cas où le fichier s'appelle exactement "circuit-<id>" sans extension
+        if (is_file($dossier . 'circuit-' . $idCircuit)) {
+            return 'circuit-' . $idCircuit;
+        }
+    }
+
+    return null;
+}
 ?>
 
 <section class="catalogue">
@@ -32,6 +68,10 @@ require BASE_PATH . '/views/partials/header.php';
 
             <?php else: ?>
                 <?php foreach ($circuits as $c): ?>
+                    <?php
+                    $idCircuit = (int) ($c['id'] ?? $c['id_circuit'] ?? 0);
+                    $nomImage  = trouverImageCircuit($idCircuit, $c['image'] ?? null);
+                    ?>
                     <!-- Une ligne par circuit : texte à gauche, image à droite -->
                     <article class="circuit-ligne">
 
@@ -41,37 +81,38 @@ require BASE_PATH . '/views/partials/header.php';
                             <!-- Description composée à partir des données de la base -->
                             <ul class="circuit-details">
                                 <li><span aria-hidden="true">📍</span> <?= htmlspecialchars($c['lieu']) ?></li>
-                                <li><span aria-hidden="true">🕒</span> <?= $c['duree'] ?> jour<?= $c['duree'] > 1 ? 's' : '' ?></li>
+                                <li><span aria-hidden="true">🕒</span> <?= (int) $c['duree'] ?> jour<?= (int) $c['duree'] > 1 ? 's' : '' ?></li>
                                 <li><span aria-hidden="true">🚌</span> <?= htmlspecialchars($c['transport']) ?></li>
-                                <?php if ($c['categories'] !== ''): ?>
+                                <?php if (!empty($c['categories'])): ?>
                                     <li><span aria-hidden="true">🏷️</span> <?= htmlspecialchars($c['categories']) ?></li>
                                 <?php endif; ?>
                                 <li>
                                     <span aria-hidden="true">📅</span>
-                                    <?= $c['depart'] ? 'Prochain départ : ' . htmlspecialchars($c['depart']) : 'Prochaines dates bientôt disponibles' ?>
+                                    <?= !empty($c['depart']) ? 'Prochain départ : ' . htmlspecialchars($c['depart']) : 'Prochaines dates bientôt disponibles' ?>
                                 </li>
                             </ul>
 
                             <p class="circuit-prix">
-                                À partir de <strong><?= number_format($c['prix'], 0, ',', ' ') ?> €</strong>
+                                À partir de <strong><?= number_format((float) $c['prix'], 0, ',', ' ') ?> €</strong>
                             </p>
 
                             <!-- Bouton : le texte caché précise le circuit aux lecteurs d'écran -->
                             <a class="btn-reserver"
-                                href="<?= BASE_URL ?>/index.php?page=circuit&amp;id=<?= $c['id'] ?>">
+                               href="<?= BASE_URL ?>/index.php?page=circuit&amp;id=<?= $idCircuit ?>">
                                 Réserver ce circuit
                                 <span class="sr-only"> : <?= htmlspecialchars($c['libelle']) ?></span>
                             </a>
                         </div>
 
                         <div class="circuit-media">
-                            <?php if ($c['image']): ?>
+                            <?php if ($nomImage !== null): ?>
                                 <!-- Le CSS recadre l'image quel que soit son format -->
                                 <img class="circuit-image"
-                                    src="<?= BASE_URL ?>/assets/img/circuits/<?= htmlspecialchars($c['image']) ?>" alt="Photo du circuit <?= htmlspecialchars($c['libelle']) ?>"
-                                    loading="lazy">
+                                     src="<?= BASE_URL ?>/assets/img/circuits/<?= rawurlencode($nomImage) ?>"
+                                     alt="Photo du circuit <?= htmlspecialchars($c['libelle']) ?>"
+                                     loading="lazy">
                             <?php else: ?>
-                                <!-- Pas de photo pour ce circuit : bloc gris à la place -->
+                                <!-- Pas de photo ou fichier introuvable : bloc gris à la place -->
                                 <div class="circuit-image circuit-image--vide" aria-hidden="true"></div>
                             <?php endif; ?>
                         </div>

@@ -8,15 +8,37 @@ declare(strict_types=1);
 
 // Session : mémorise l'utilisateur connecté ($_SESSION)
 session_start();
-// TEMPORAIRE : simule la connexion de Monique Durand (id 4)
-//$_SESSION['user'] = ['id' => 4, 'prenom' => 'Monique', 'nom' => 'Durand', 'role' => 'client'];
-$_SESSION['user'] = ['id' => 7, 'prenom' => 'Michel', 'nom' => 'Bernard', 'role' => 'client'];
+
 // BASE_PATH : chemin DISQUE de la racine (pour les require)
 // À définir AVANT tout require, sinon "Undefined constant BASE_PATH"
 define('BASE_PATH', __DIR__);
 
 // BASE_URL : chemin WEB du projet, ex : /voyage60- (pour les liens HTML)
 define('BASE_URL', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
+
+// Détermine la méthode à appeler dans GuideController selon l'action demandée
+$guideMethod = match ($_GET['action'] ?? 'espace') {
+    'groupe'            => 'groupe',
+    'incidents'         => 'incidents',
+    'incident',
+    'declarer-incident' => 'declarerIncident',
+    'parametres'      => 'parametres',
+    default             => 'espace',
+};
+
+// Détermine la méthode à appeler dans AdminController selon l'action demandée
+$adminMethod = match ($_GET['action'] ?? 'dashboard') {
+    'reservation'     => 'reservationDetail',
+    'incidents'       => 'incidents',
+    'incident-detail' => 'incidentDetail',
+    'clients'         => 'clients',
+    'guides'          => 'guides',
+    'circuits'        => 'circuits',
+    'parametres'      => 'parametres',
+    'messages'      => 'messages',
+    default           => 'dashboard',
+};
+
 
 // Table des routes : 'page dans l'URL' => [Contrôleur, méthode]
 // Seules les pages listées ici sont accessibles.
@@ -25,6 +47,9 @@ $routes = [
     'accueil'       => ['CatalogController',     'accueil'],
     'catalogue'     => ['CatalogController',     'catalogue'],
     'circuit'       => ['CatalogController',     'detail'],
+
+    // --- Pages d'information ---
+    'a-propos'      => ['PageController',        'aPropos'],        // lien « À propos » du header
 
     // --- Authentification ---
     'login'         => ['AuthController',        'login'],
@@ -35,17 +60,23 @@ $routes = [
     // --- Réservations (client) ---
     'reserver'      => ['ReservationController', 'reserver'],
     'espace-client' => ['ReservationController', 'espaceClient'],
+    'client_espace' => ['ReservationController', 'espaceClient'],   // lien « Mon espace » du header
     'annuler'       => ['ReservationController', 'annuler'],
+    'justificatif'  => ['ReservationController', 'justificatif'],   // accès admin au justificatif
 
-        // --- Profil du client ---
+    // --- Profil du client ---
     'profil'           => ['ClientController', 'profil'],
     'profil-modifier'  => ['ClientController', 'modifierProfil'],
     'profil-mdp'       => ['ClientController', 'modifierMotDePasse'],
     'profil-supprimer' => ['ClientController', 'supprimerCompte'],
 
     // --- Espaces réservés ---
-    'admin'         => ['AdminController',       'dashboard'],
-    'guide'         => ['GuideController',       'espace'],
+    'admin'         => ['AdminController',       $adminMethod],
+    'guide'         => ['GuideController',       $guideMethod],
+
+    // --- Contactez nous ---
+    'contact'         => ['PageController', 'contact'],          // affichage du formulaire
+    'contact-envoyer' => ['PageController', 'envoyerContact'],   // envoi (POST)
 ];
 
 // Page demandée (accueil par défaut)
@@ -74,5 +105,3 @@ if (!class_exists($controllerName) || !method_exists($controllerName, $method)) 
 
 // Exemple : (new CatalogController())->accueil()
 (new $controllerName())->$method();
-
-?>

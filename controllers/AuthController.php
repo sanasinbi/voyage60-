@@ -18,7 +18,7 @@ class AuthController
     }
 
     // index.php?page=register : GET = formulaire, POST = création du compte
-        // index.php?page=register : GET = formulaire, POST = création du compte
+    // index.php?page=register : GET = formulaire, POST = création du compte
     public function register(): void
     {
         $erreur = null;
@@ -52,7 +52,10 @@ class AuthController
                 try {
                     $client = new Client($this->bdd);
                     $client->ajouterClient(
-                        $nom, $prenom, $email, $mdp,
+                        $nom,
+                        $prenom,
+                        $email,
+                        $mdp,
                         $tel !== '' ? $tel : null,
                         $date,
                         $urgenceNom !== '' ? $urgenceNom : null,
@@ -187,12 +190,14 @@ class AuthController
         session_regenerate_id(true); // nouvel identifiant de session (sécurité)
 
         // Format lu par AuthService::currentUser() et requireRole()
+
         $_SESSION['user'] = [
-            'id_utilisateur' => $user['id_utilisateur'],
+            'id'             => (int) $user['id_utilisateur'],
+            'id_utilisateur' => (int) $user['id_utilisateur'],
             'nom'            => $user['nom'],
             'prenom'         => $user['prenom'],
             'id_role'        => (int) $user['id_role'],
-            'role'           => $role, // 'client', 'guide' ou 'admin'
+            'role'           => $role,
         ];
 
         // Format lu par views/partials/header.php
@@ -210,7 +215,7 @@ class AuthController
         require BASE_PATH . '/views/partials/footer.php';
     }
 
-        // Clé secrète qui signe les liens (dans config/mail.php)
+    // Clé secrète qui signe les liens (dans config/mail.php)
     private function secret(): string
     {
         $fichier = BASE_PATH . '/config/mail.php';

@@ -48,6 +48,106 @@ class UserModel
         $stmt->execute([':id' => $id]);
         $hash = $stmt->fetchColumn();
         return $hash !== false ? (string) $hash : null;
+    }
+
+    /**
+     * Le client a-t-il une réservation à venir (En attente ou Validée, voyage non terminé) ?
+     * Si oui, il doit d'abord l'annuler avant de supprimer son compte.
+     */
+    public function aReservationsAVenir(int $id): bool
+    {
+        // Valeurs identiques à celles de ReservationModel::STATUT_ATTENTE / STATUT_VALIDEE
+        $sql = "SELECT COUNT(*)
+                FROM reservation r
+                JOIN groupe g ON g.id_groupe = r.id_groupe
+                WHERE r.id_utilisateur = :id
+                  AND r.statut_reservation IN ('En attente', 'Validée')
+                  AND g.date_fin >= CURDATE()";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+        // ---------- Modification ----------
+
+    /** Met à jour les informations du profil. */
+    public function modifierProfil(int $id, array $d): void
+    {
+        $sql = "UPDATE utilisateur
+                SET nom = :nom, prenom = :prenom, email = :email,
+                    tel = :tel, date_naissance = :naissance
+                WHERE id_utilisateur = :id";
+        $this->db->prepare($sql)->execute([
+            ':nom'       => $d['nom'],
+            ':prenom'    => $d['prenom'],
+            ':email'     => $d['email'],
+            ':tel'       => $d['tel'],             // null si vide
+            ':naissance' => $d['date_naissance'],  // null si vide
+            ':id'        => $id,
+        ]);
+    }
+
+    /** Enregistre un nouveau mot de passe (déjà haché avec password_hash). */
+    public function modifierMotDePasse(int $id, string $hash): void
+    {
+        $this->db->prepare("UPDATE utilisateur SET mdp = :mdp WHERE id_utilisateur = :id")
+            ->execute([':mdp' => $hash, ':id' => $id]);
+    }
+
+        // ---------- Suppression du compte ----------
+
+    /**
+     * Supprime les données personnelles du client (en une seule transaction) :
+     *  - efface le nom du fichier justificatif de ses réservations ;
+     *  - supprime ses avis ;
+     *  - anonymise le compte (impossible de se reconnecter, e-mail libéré).
+     * Les réservations passées et les paiements restent, sans lien avec une identité.
+     *
+     * Retourne les noms des fichiers justificatifs : le contrôleur les supprime du disque.
+     */
+    public function supprimerCompte(int $id): array
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT justificatif FROM reservation
+                 WHERE id_utilisateur = :id AND justificatif IS NOT NULL"
+            );
+            $stmt->execute([':id' => $id]);
+            $fichiers = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+            $this->db->prepare("UPDATE reservation SET justificatif = NULL WHERE id_utilisateur = :id")
+                ->execute([':id' => $id]);
+
+            $this->db->prepare("DELETE FROM avis WHERE id_client = :id")
+                ->execute([':id' => $id]);
+                
+            $this->db->prepare("DELETE FROM contact_message WHERE id_utilisateur = :id")
+                ->execute([':id' => $id]);
+
+            // Mot de passe aléatoire que personne ne connaît : le compte ne peut plus se connecter
+            $this->db->prepare(
+                "UPDATE utilisateur
+                 SET nom = 'Compte supprimé', prenom = '-',
+                     email = :email, mdp = :mdp, tel = NULL, date_naissance = NULL
+                 WHERE id_utilisateur = :id"
+            )
+                ->execute([
+                    ':email' => 'supprime-' . $id . '@anonyme.invalid',
+                    ':mdp'   => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT),
+                    ':id'    => $id,
+                ]);
+
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+
+        return $fichiers;
+    }
+}
+
 // ------------------------------------------------------------
 // Classe de base : le code commun aux 3 types d'utilisateurs.
 // Tous sont dans la table "utilisateur", le rôle les différencie.
@@ -66,7 +166,11 @@ class Utilisateur
 
     // Ajoute un utilisateur avec le rôle de la classe
     protected function ajouter(
-        $nom, $prenom, $email, $mdp, $tel,
+        $nom,
+        $prenom,
+        $email,
+        $mdp,
+        $tel,
         $date_naissance = null,
         $contact_urgence_nom = null,
         $contact_urgence_tel = null
@@ -118,7 +222,7 @@ class Utilisateur
         return false;
     }
 
-        // Marque l'e-mail comme confirmé (seulement pour le rôle de la classe)
+    // Marque l'e-mail comme confirmé (seulement pour le rôle de la classe)
     public function activerEmail(int $id): bool
     {
         $req = $this->bdd->prepare(
@@ -139,22 +243,6 @@ class Utilisateur
     }
 }
 
-    /**
-     * Le client a-t-il une réservation à venir (En attente ou Validée, voyage non terminé) ?
-     * Si oui, il doit d'abord l'annuler avant de supprimer son compte.
-     */
-    public function aReservationsAVenir(int $id): bool
-    {
-        // Valeurs identiques à celles de ReservationModel::STATUT_ATTENTE / STATUT_VALIDEE
-        $sql = "SELECT COUNT(*)
-                FROM reservation r
-                JOIN groupe g ON g.id_groupe = r.id_groupe
-                WHERE r.id_utilisateur = :id
-                  AND r.statut_reservation IN ('En attente', 'Validée')
-                  AND g.date_fin >= CURDATE()";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $id]);
-        return (int) $stmt->fetchColumn() > 0;
 // ------------------------------------------------------------
 // Client : rôle 1
 // ------------------------------------------------------------
@@ -166,38 +254,19 @@ class Client extends Utilisateur
     }
 
     public function ajouterClient(
-        $nom, $prenom, $email, $mdp, $tel,
+        $nom,
+        $prenom,
+        $email,
+        $mdp,
+        $tel,
         $date_naissance = null,
         $contact_urgence_nom = null,
         $contact_urgence_tel = null
     ) {
         return $this->ajouter($nom, $prenom, $email, $mdp, $tel, $date_naissance, $contact_urgence_nom, $contact_urgence_tel);
     }
+}
 
-    // ---------- Modification ----------
-
-    /** Met à jour les informations du profil. */
-    public function modifierProfil(int $id, array $d): void
-    {
-        $sql = "UPDATE utilisateur
-                SET nom = :nom, prenom = :prenom, email = :email,
-                    tel = :tel, date_naissance = :naissance
-                WHERE id_utilisateur = :id";
-        $this->db->prepare($sql)->execute([
-            ':nom'       => $d['nom'],
-            ':prenom'    => $d['prenom'],
-            ':email'     => $d['email'],
-            ':tel'       => $d['tel'],             // null si vide
-            ':naissance' => $d['date_naissance'],  // null si vide
-            ':id'        => $id,
-        ]);
-    }
-
-    /** Enregistre un nouveau mot de passe (déjà haché avec password_hash). */
-    public function modifierMotDePasse(int $id, string $hash): void
-    {
-        $this->db->prepare("UPDATE utilisateur SET mdp = :mdp WHERE id_utilisateur = :id")
-                 ->execute([':mdp' => $hash, ':id' => $id]);
 // ------------------------------------------------------------
 // Guide : rôle 2
 // ------------------------------------------------------------
@@ -209,7 +278,11 @@ class Guide extends Utilisateur
     }
 
     public function ajouterGuide(
-        $nom, $prenom, $email, $mdp, $tel,
+        $nom,
+        $prenom,
+        $email,
+        $mdp,
+        $tel,
         $date_naissance = null,
         $contact_urgence_nom = null,
         $contact_urgence_tel = null
@@ -218,52 +291,6 @@ class Guide extends Utilisateur
     }
 }
 
-    // ---------- Suppression du compte ----------
-
-    /**
-     * Supprime les données personnelles du client (en une seule transaction) :
-     *  - efface le nom du fichier justificatif de ses réservations ;
-     *  - supprime ses avis ;
-     *  - anonymise le compte (impossible de se reconnecter, e-mail libéré).
-     * Les réservations passées et les paiements restent, sans lien avec une identité.
-     *
-     * Retourne les noms des fichiers justificatifs : le contrôleur les supprime du disque.
-     */
-    public function supprimerCompte(int $id): array
-    {
-        $this->db->beginTransaction();
-        try {
-            $stmt = $this->db->prepare(
-                "SELECT justificatif FROM reservation
-                 WHERE id_utilisateur = :id AND justificatif IS NOT NULL");
-            $stmt->execute([':id' => $id]);
-            $fichiers = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-            $this->db->prepare("UPDATE reservation SET justificatif = NULL WHERE id_utilisateur = :id")
-                     ->execute([':id' => $id]);
-
-            $this->db->prepare("DELETE FROM avis WHERE id_client = :id")
-                     ->execute([':id' => $id]);
-
-            // Mot de passe aléatoire que personne ne connaît : le compte ne peut plus se connecter
-            $this->db->prepare(
-                "UPDATE utilisateur
-                 SET nom = 'Compte supprimé', prenom = '-',
-                     email = :email, mdp = :mdp, tel = NULL, date_naissance = NULL
-                 WHERE id_utilisateur = :id")
-                 ->execute([
-                     ':email' => 'supprime-' . $id . '@anonyme.invalid',
-                     ':mdp'   => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT),
-                     ':id'    => $id,
-                 ]);
-
-            $this->db->commit();
-        } catch (Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
-
-        return $fichiers;
 // ------------------------------------------------------------
 // Admin : rôle 3
 // ------------------------------------------------------------
@@ -275,7 +302,11 @@ class Admin extends Utilisateur
     }
 
     public function ajouterAdmin(
-        $nom, $prenom, $email, $mdp, $tel,
+        $nom,
+        $prenom,
+        $email,
+        $mdp,
+        $tel,
         $date_naissance = null,
         $contact_urgence_nom = null,
         $contact_urgence_tel = null

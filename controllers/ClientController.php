@@ -3,6 +3,7 @@
 // ClientController : profil du client connecté
 // Routes : ?page=profil (affichage)
 //          ?page=profil-modifier | profil-mdp | profil-supprimer (formulaires POST)
+// La connexion et l'inscription sont gérées par AuthController.
 // ============================================================
 
 require_once BASE_PATH . '/services/AuthService.php';
@@ -15,32 +16,6 @@ class ClientController
 
     // Section du formulaire => ancre de la page (pour revenir au bon endroit)
     private const ANCRES = ['infos' => 'infos', 'mdp' => 'mot-de-passe', 'suppression' => 'suppression'];
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-require_once('../models/UserModel.php');
-require_once('../config/bdd.php');
-
-
-if (isset($_POST['action'])) {
-    $ClientController = new ClientController($bdd);
-
-    switch ($_POST['action']) {
-        case 'inscription':
-            $ClientController->create();
-            break;
-
-        case 'login':
-            $ClientController->login();
-            break;
-
-        default:
-            break;
-    }
-}
-
-class ClientController
-{
-    private $client;
 
     // ---------- Outils internes ----------
 
@@ -59,12 +34,13 @@ class ClientController
             exit('Cet espace est réservé aux clients.');
         }
 
-        $id = (int) ($user['id'] ?? 0);   // doit contenir id_utilisateur (voir AuthController)
+        $id = (int) ($user['id'] ?? 0);
         if ($id <= 0) {
             http_response_code(403);
             exit('Session incomplète : reconnectez-vous.');
         }
         return $id;
+        $id = (int) ($user['id'] ?? $user['id_utilisateur'] ?? 0);
     }
 
     /** Mémorise un message (et les valeurs saisies) puis revient sur le profil, à la bonne section. */
@@ -196,23 +172,19 @@ class ClientController
         }
 
         // Le header affiche le prénom : on met la session à jour
-        $_SESSION['user']['prenom'] = $prenom;
-        $_SESSION['user']['nom']    = $nom;
+        if (isset($_SESSION['user'])) {
+            $_SESSION['user']['prenom'] = $prenom;
+            $_SESSION['user']['nom']    = $nom;
+        }
+        foreach (['client', 'guide', 'admin'] as $cle) {   // ancien format de session
+            if (isset($_SESSION[$cle]) && is_array($_SESSION[$cle])) {
+                $_SESSION[$cle]['prenom'] = $prenom;
+                $_SESSION[$cle]['nom']    = $nom;
+            }
+        }
 
         $this->retour('infos', 'succes', 'Vos informations ont bien été enregistrées.');
     }
-        $this->client = new Client($bdd);
-    }
-
-    public function create()
-{
-    $this->client->ajouterClient(
-        $_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mdp'], $_POST['tel'], $_POST['date_naissance'] ?? null
-    );
-
-    header('Location: /');
-    exit;
-}
 
     // ============================================================
     // CHANGER LE MOT DE PASSE : index.php?page=profil-mdp (POST)
@@ -304,18 +276,5 @@ class ClientController
         $user      = null;
         $pageTitle = 'Compte supprimé | Agence60+';
         require BASE_PATH . '/views/client/compte_supprime.php';
-    }
-        session_start();
-
-        if ($client) {
-            // Connexion réussie : on garde le client en session
-            $_SESSION['client'] = $client;
-            header('Location: /');
-        } else {
-            // Échec : on garde un message et on revient sur la page du formulaire
-            $_SESSION['erreur'] = "Email ou mot de passe incorrect.";
-            header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/'));
-        }
-        exit;
     }
 }
