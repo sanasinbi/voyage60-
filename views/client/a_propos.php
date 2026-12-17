@@ -6,11 +6,18 @@
 // Une vue ne fait QUE de l'affichage.
 // ============================================================
 require BASE_PATH . '/views/partials/header.php';
+$heroImage = $heroImage ?? [];
+$chiffres = $chiffres ?? [];
+$engagements = $engagements ?? [];
+$categories = $categories ?? [];
+$faq = $faq ?? [];
+$etapes = $etapes ?? [];
+$user = $user ?? [];
 ?>
 <!-- CSS propre à cette page. Le ?v= (date du fichier) force le navigateur à recharger dès que le CSS change. -->
 <link rel="stylesheet"
-      href="<?= BASE_URL ?>/assets/css/a-propos.css?v=<?= filemtime(BASE_PATH . '/assets/css/a-propos.css') ?>">
-      
+    href="<?= BASE_URL ?>/assets/css/a-propos.css?v=<?= filemtime(BASE_PATH . '/assets/css/a-propos.css') ?>">
+
 <!-- ============ 1. TITRE + ACCROCHE + GRANDE PHOTO ============ -->
 <section class="container apropos-haut" aria-labelledby="apropos-titre">
     <h1 id="apropos-titre">À propos d’Agence60+</h1>
@@ -20,7 +27,7 @@ require BASE_PATH . '/views/partials/header.php';
     <?php if ($heroImage): ?>
         <figure class="apropos-photo">
             <img src="<?= BASE_URL ?>/assets/img/<?= htmlspecialchars($heroImage) ?>"
-                 alt="Voyageurs seniors trinquant autour d’une table face à la mer, avec leur guide">
+                alt="Voyageurs seniors trinquant autour d’une table face à la mer, avec leur guide">
         </figure>
     <?php endif; ?>
 </section>
@@ -88,12 +95,12 @@ require BASE_PATH . '/views/partials/header.php';
             <?php foreach ($categories as $cat): ?>
                 <!-- Toute la carte est un lien vers le catalogue filtré par catégorie -->
                 <a class="cat-carte"
-                   href="<?= BASE_URL ?>/index.php?page=catalogue&amp;categorie=<?= (int) $cat['id'] ?>">
+                    href="<?= BASE_URL ?>/index.php?page=catalogue&amp;categorie=<?= (int) $cat['id'] ?>">
 
                     <?php if ($cat['image']): ?>
                         <img class="cat-image"
-                             src="<?= BASE_URL ?>/assets/img/categories/<?= htmlspecialchars($cat['image']) ?>"
-                             alt="" loading="lazy">
+                            src="<?= BASE_URL ?>/assets/img/categories/<?= htmlspecialchars($cat['image']) ?>"
+                            alt="" loading="lazy">
                     <?php endif; ?>
 
                     <span class="cat-texte">

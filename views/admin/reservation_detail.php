@@ -4,6 +4,7 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'dashboard';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
+$reservation = $reservation ?? [];
 
 $idReservation = (int) ($reservation['id_reservation'] ?? 0);
 $nomClient = trim(($reservation['client_prenom'] ?? '') . ' ' . ($reservation['client_nom'] ?? ''));
@@ -65,13 +66,13 @@ $urlJustificatif = $baseUrl . '/index.php?page=justificatif&id=' . $idReservatio
     <?php if ($justificatif !== '' && $idReservation > 0): ?>
         <div class="doc-actions">
             <a class="btn-doc"
-               href="<?= htmlspecialchars($urlJustificatif) ?>"
-               target="_blank" rel="noopener noreferrer">
+                href="<?= htmlspecialchars($urlJustificatif) ?>"
+                target="_blank" rel="noopener noreferrer">
                 Voir le document
             </a>
             <a class="btn-doc"
-               href="<?= htmlspecialchars($urlJustificatif) ?>"
-               download="<?= htmlspecialchars(basename($justificatif)) ?>">
+                href="<?= htmlspecialchars($urlJustificatif) ?>"
+                download="<?= htmlspecialchars(basename($justificatif)) ?>">
                 Télécharger
             </a>
         </div>
@@ -80,7 +81,7 @@ $urlJustificatif = $baseUrl . '/index.php?page=justificatif&id=' . $idReservatio
 
 <!-- Barre de décision Admin -->
 <form class="decision-bar" method="POST"
-      action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=reservation&amp;id=<?= $idReservation ?>">
+    action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=reservation&amp;id=<?= $idReservation ?>">
     <div>
         <strong>Décision de l'agence :</strong>
         <span>Vérifiez l'identité du voyageur avant de confirmer la place.</span>
@@ -96,7 +97,7 @@ $urlJustificatif = $baseUrl . '/index.php?page=justificatif&id=' . $idReservatio
     </div>
 </form>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

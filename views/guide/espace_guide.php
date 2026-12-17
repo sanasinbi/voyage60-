@@ -3,125 +3,10 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'groupes';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_dashboard.php';
+$voyagesEnCours = $voyagesEnCours ?? [];
+$voyagesAVenir = $voyagesAVenir ?? [];
+$voyagesPasses = $voyagesPasses ?? [];
 ?>
-
-<style>
-    .guide-header-block {
-        margin-bottom: 2rem;
-    }
-
-    .guide-header-block h1 {
-        margin: 0;
-        color: #800020;
-        font-size: 2rem;
-    }
-
-    .guide-header-block p {
-        margin: 0.3rem 0 0;
-        color: #4A5568;
-    }
-
-    .guide-stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.25rem;
-        margin-bottom: 2.5rem;
-    }
-
-    .stat-box {
-        background-color: #FFFFFF;
-        border: 1px solid #E2DDD5;
-        border-top: 4px solid #800020;
-        border-radius: 12px;
-        padding: 1.25rem;
-    }
-
-    .stat-box.stat-encours {
-        border-top-color: #D4AF37;
-    }
-
-    .stat-label {
-        display: block;
-        font-size: 1rem;
-        color: #4A5568;
-        margin-bottom: 0.35rem;
-    }
-
-    .stat-number {
-        font-size: 2.25rem;
-        font-weight: 700;
-        color: #800020;
-    }
-
-    .guide-section {
-        margin-bottom: 2.5rem;
-    }
-
-    .guide-section h2 {
-        margin: 0 0 1rem;
-        font-size: 1.45rem;
-        color: #800020;
-    }
-
-    .voyages-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-        gap: 1.25rem;
-    }
-
-    .voyage-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E2DDD5;
-        border-radius: 12px;
-        padding: 1.35rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    .voyage-card h3 {
-        margin: 0 0 0.4rem;
-        font-size: 1.2rem;
-        color: #2C3E50;
-    }
-
-    .voyage-meta {
-        margin: 0;
-        font-size: 0.95rem;
-        color: #4A5568;
-    }
-
-    .voyage-btn {
-        display: inline-block;
-        text-align: center;
-        padding: 0.75rem 1rem;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: 600;
-        background-color: #800020;
-        color: #FFFFFF;
-    }
-
-    .voyage-btn.btn-encours {
-        background-color: #D4AF37;
-        color: #1A1A1A;
-    }
-
-    .empty-state {
-        background-color: #FFFFFF;
-        border: 1px dashed #E2DDD5;
-        border-radius: 10px;
-        padding: 1.25rem;
-        color: #4A5568;
-    }
-
-    @media (max-width: 768px) {
-        .guide-stats {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
 
 <div class="guide-header-block">
     <h1>Mes groupes</h1>
@@ -161,8 +46,8 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                         </p>
                     </div>
                     <a class="voyage-btn btn-encours"
-                       href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=groupe&amp;id=<?= (int) $g['id_groupe'] ?>">
-                        Gérer le voyage 
+                        href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=groupe&amp;id=<?= (int) $g['id_groupe'] ?>">
+                        Gérer le voyage
                     </a>
                 </article>
             <?php endforeach; ?>
@@ -188,7 +73,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                         </p>
                     </div>
                     <a class="voyage-btn"
-                       href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
+                        href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
                         Voir détail circuit
                     </a>
                 </article>
@@ -215,7 +100,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                         </p>
                     </div>
                     <a class="voyage-btn"
-                       href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
+                        href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
                         Voir détail circuit
                     </a>
                 </article>
@@ -224,7 +109,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
     <?php endif; ?>
 </section>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

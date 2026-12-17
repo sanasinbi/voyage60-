@@ -4,6 +4,9 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'dashboard';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
+$statutFiltre = $statutFiltre ?? [];
+$nbVoyagesActifs = $nbVoyagesActifs ?? [];
+$nbTotalClients = $nbTotalClients ?? [];
 ?>
 
 <h1 class="admin-title">Chiffres clés &amp; Réservations</h1>
@@ -119,4 +122,3 @@ require BASE_PATH . '/views/partials/sidebar_admin.php';
 </div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>
-

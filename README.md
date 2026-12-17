@@ -22,7 +22,7 @@
    ```
    Adapter les identifiants dans `config/db.php` si besoin.
 4. Créer la base de données : ouvrir http://localhost/phpmyadmin,
-   créer une base `voyage60` (utf8mb4_general_ci), puis importer `voyage60.sql`.
+   créer une base `voyage60` (utf8mb4_general_ci), puis importer `assets/jeu/voyage60.sql`.
 5. Ouvrir http://localhost/voyage60-/
 
 ## Structure

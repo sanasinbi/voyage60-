@@ -9,8 +9,20 @@ require_once BASE_PATH . '/models/CircuitModel.php';
 
 class CatalogController
 {
-    private const NOMS_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
-                               'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    private const NOMS_MOIS = [
+        'janvier',
+        'février',
+        'mars',
+        'avril',
+        'mai',
+        'juin',
+        'juillet',
+        'août',
+        'septembre',
+        'octobre',
+        'novembre',
+        'décembre'
+    ];
 
     /**
      * Cherche une image par son nom, quelle que soit l'extension.
@@ -101,10 +113,16 @@ class CatalogController
         // Secours : aucun avis en base -> 2 avis d'EXEMPLE (à supprimer plus tard)
         if (empty($avis)) {
             $avis = [
-                ['nom' => 'Monique D.', 'note' => 5,
-                 'texte' => 'Un guide aux petits soins et un rythme parfait. Je me suis sentie en sécurité du début à la fin.'],
-                ['nom' => 'Jean-Pierre M.', 'note' => 4,
-                 'texte' => 'Organisation impeccable et hôtels confortables. Nous repartirons avec grand plaisir.'],
+                [
+                    'nom' => 'Monique D.',
+                    'note' => 5,
+                    'texte' => 'Un guide aux petits soins et un rythme parfait. Je me suis sentie en sécurité du début à la fin.'
+                ],
+                [
+                    'nom' => 'Jean-Pierre M.',
+                    'note' => 4,
+                    'texte' => 'Organisation impeccable et hôtels confortables. Nous repartirons avec grand plaisir.'
+                ],
             ];
         }
 
@@ -232,10 +250,11 @@ class CatalogController
                 $departs[] = [
                     'id'    => (int) $d['id_groupe'],
                     'texte' => 'Du ' . $this->formaterDate($d['date_debut'])
-                             . ' au ' . $this->formaterDate($d['date_fin']),
+                        . ' au ' . $this->formaterDate($d['date_fin']),
                 ];
             }
-        } catch (Throwable $e) { /* pas de départs affichés */ }
+        } catch (Throwable $e) { /* pas de départs affichés */
+        }
 
         try {
             foreach ($model->getProgramme($id) as $j) {
@@ -247,7 +266,8 @@ class CatalogController
                     'image'       => $this->trouverImage('/assets/img/programmes', 'circuit-' . $id . '-j' . (int) $j['numero_jour']),
                 ];
             }
-        } catch (Throwable $e) { /* table programme_jour absente : section masquée */ }
+        } catch (Throwable $e) { /* table programme_jour absente : section masquée */
+        }
 
         try {
             foreach ($model->getAvisParCircuit($id, 3) as $a) {
@@ -257,7 +277,8 @@ class CatalogController
                     'texte' => $a['commentaire'],
                 ];
             }
-        } catch (Throwable $e) { /* pas d'avis affichés */ }
+        } catch (Throwable $e) { /* pas d'avis affichés */
+        }
 
         // ---- 3. Formulaire : droits, jeton anti-falsification (CSRF), message éventuel ----
         $peutReserver = $user !== null && ($user['role'] ?? '') === 'client';
@@ -273,5 +294,4 @@ class CatalogController
 
         require BASE_PATH . '/views/client/circuit_detail.php';
     }
-
 }

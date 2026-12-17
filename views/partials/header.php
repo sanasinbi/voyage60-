@@ -36,7 +36,7 @@ $lienActif = fn(string $p): string => $pageCourante === $p ? ' aria-current="pag
 
 // Ajoute ?v=DATE à un fichier CSS : le navigateur recharge le CSS dès qu'il change
 $versionCss = fn(string $fichier): string =>
-    is_file($racine . $fichier) ? '?v=' . filemtime($racine . $fichier) : '';
+is_file($racine . $fichier) ? '?v=' . filemtime($racine . $fichier) : '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -56,17 +56,17 @@ $versionCss = fn(string $fichier): string =>
 
             <!-- Logo : retour à l'accueil -->
             <a href="<?= htmlspecialchars($baseUrl) ?>/index.php" class="brand-logo"
-               aria-label="Agence60+, retour à l'accueil">
+                aria-label="Agence60+, retour à l'accueil">
                 <span class="brand-nom">Agence60+</span>
             </a>
 
             <!-- Menu principal -->
             <nav class="site-nav" aria-label="Navigation principale">
                 <ul class="nav-list">
-                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=accueil" class="nav-link"<?= $lienActif('accueil') ?>>Accueil</a></li>
-                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=catalogue" class="nav-link"<?= $lienActif('catalogue') ?>>Nos circuits</a></li>
-                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=a-propos" class="nav-link"<?= $lienActif('a-propos') ?>>À propos</a></li>
-                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=contact" class="nav-link"<?= $lienActif('contact') ?>>Contact</a></li>
+                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=accueil" class="nav-link" <?= $lienActif('accueil') ?>>Accueil</a></li>
+                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=catalogue" class="nav-link" <?= $lienActif('catalogue') ?>>Nos circuits</a></li>
+                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=a-propos" class="nav-link" <?= $lienActif('a-propos') ?>>À propos</a></li>
+                    <li><a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=contact" class="nav-link" <?= $lienActif('contact') ?>>Contact</a></li>
                 </ul>
             </nav>
 
