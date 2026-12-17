@@ -72,9 +72,14 @@ class ReservationModel
      * $paye = false -> paiement « À régler », sans date (virement, chèque)
      * Retourne l'id de la réservation.
      */
-    public function creerAvecPaiement(int $idGroupe, int $idUtilisateur, string $justificatif,
-                                      float $montant, string $moyen, bool $paye): int
-    {
+    public function creerAvecPaiement(
+        int $idGroupe,
+        int $idUtilisateur,
+        string $justificatif,
+        float $montant,
+        string $moyen,
+        bool $paye
+    ): int {
         $this->db->beginTransaction();
         try {
             // 1. La réservation

@@ -118,8 +118,13 @@ class ClientController
         $naissance = trim((string) ($_POST['date_naissance'] ?? ''));
 
         // En cas d'erreur, on réaffiche ce que la personne a saisi
-        $old = ['nom' => $nom, 'prenom' => $prenom, 'email' => $email,
-                'tel' => $tel, 'date_naissance' => $naissance];
+        $old = [
+            'nom' => $nom,
+            'prenom' => $prenom,
+            'email' => $email,
+            'tel' => $tel,
+            'date_naissance' => $naissance
+        ];
 
         // ---- Vérifications ----
         $erreurs = [];
@@ -139,8 +144,8 @@ class ClientController
         if ($naissance !== '') {
             $date = DateTime::createFromFormat('!Y-m-d', $naissance);
             $valide = $date && $date->format('Y-m-d') === $naissance
-                      && $date <= new DateTime('today')
-                      && $date >= new DateTime('1900-01-01');
+                && $date <= new DateTime('today')
+                && $date >= new DateTime('1900-01-01');
             if (!$valide) {
                 $erreurs[] = 'La date de naissance n’est pas valide.';
             }
@@ -246,8 +251,11 @@ class ClientController
                 $this->retour('suppression', 'erreur', 'Mot de passe incorrect.');
             }
             if ($model->aReservationsAVenir($id)) {
-                $this->retour('suppression', 'erreur',
-                    'Vous avez encore une réservation à venir. Annulez-la d’abord depuis « Mes réservations ».');
+                $this->retour(
+                    'suppression',
+                    'erreur',
+                    'Vous avez encore une réservation à venir. Annulez-la d’abord depuis « Mes réservations ».'
+                );
             }
 
             $fichiers = $model->supprimerCompte($id);

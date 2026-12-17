@@ -4,69 +4,191 @@
    ============================================================ */
 
 /* ---------- Titre ---------- */
-.contact-entete { padding: 3rem 0 1rem; text-align: center; }
-.contact-entete h1 {
-    margin: 0 0 .75rem; font-size: 2.5rem; font-weight: 700;
-    line-height: 1.2; color: var(--bordeaux);
+.contact-entete {
+    padding: 3rem 0 1rem;
+    text-align: center;
 }
-.contact-entete p { max-width: 640px; margin: 0 auto; font-size: 1.25rem; }
+
+.contact-entete h1 {
+    margin: 0 0 .75rem;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--bordeaux);
+}
+
+.contact-entete p {
+    max-width: 640px;
+    margin: 0 auto;
+    font-size: 1.25rem;
+}
 
 /* ---------- Deux colonnes : formulaire | coordonnées ---------- */
 .contact-zone {
-    display: grid; grid-template-columns: 1.6fr 1fr;
-    gap: 2rem; align-items: start; padding-top: 1.5rem;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    padding-top: 1.5rem;
 }
-.contact-formulaire, .contact-coordonnees {
-    padding: 2rem; background: var(--carte); border-radius: 12px;
+
+.contact-formulaire,
+.contact-coordonnees {
+    padding: 2rem;
+    background: var(--carte);
+    border-radius: 12px;
     box-shadow: 0 3px 16px rgba(44, 62, 80, .10);
 }
-.contact-formulaire h2, .contact-coordonnees h2 {
-    margin: 0 0 1.25rem; font-size: 1.5rem; text-align: left;   /* annule le centrage général des h2 */
+
+.contact-formulaire h2,
+.contact-coordonnees h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.5rem;
+    text-align: left;
+    /* annule le centrage général des h2 */
 }
 
 /* ---------- Champs : grands, étiquette AU-DESSUS du champ ---------- */
-.champ-contact { margin-bottom: 1.5rem; }
-.champ-contact label { display: block; margin-bottom: .4rem; font-weight: 700; color: var(--bordeaux); }
-.champ-contact .oblig  { font-weight: 400; color: var(--texte); }
-.champ-contact .facult { font-weight: 400; color: #5a6a7a; }
+.champ-contact {
+    margin-bottom: 1.5rem;
+}
 
-.champ-contact input[type="text"], .champ-contact input[type="email"],
-.champ-contact input[type="tel"], .champ-contact select, .champ-contact textarea {
-    display: block; width: 100%; min-height: 56px; padding: 12px 14px;
-    font: 18px 'Inter', Arial, sans-serif; color: var(--texte);
-    background: #fff; border: 2px solid #8a98a5; border-radius: var(--rayon);
+.champ-contact label {
+    display: block;
+    margin-bottom: .4rem;
+    font-weight: 700;
+    color: var(--bordeaux);
 }
-.champ-contact textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
-.champ-contact input:focus-visible, .champ-contact select:focus-visible,
+
+.champ-contact .oblig {
+    font-weight: 400;
+    color: var(--texte);
+}
+
+.champ-contact .facult {
+    font-weight: 400;
+    color: #5a6a7a;
+}
+
+.champ-contact input[type="text"],
+.champ-contact input[type="email"],
+.champ-contact input[type="tel"],
+.champ-contact select,
+.champ-contact textarea {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 14px;
+    font: 18px 'Inter', Arial, sans-serif;
+    color: var(--texte);
+    background: #fff;
+    border: 2px solid #8a98a5;
+    border-radius: var(--rayon);
+}
+
+.champ-contact textarea {
+    min-height: 180px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.champ-contact input:focus-visible,
+.champ-contact select:focus-visible,
 .champ-contact textarea:focus-visible {
-    outline: 4px solid var(--bordeaux); outline-offset: 2px; border-color: var(--bordeaux);
+    outline: 4px solid var(--bordeaux);
+    outline-offset: 2px;
+    border-color: var(--bordeaux);
 }
-.champ-contact .aide { margin: .4rem 0 0; font-size: 16px; }
+
+.champ-contact .aide {
+    margin: .4rem 0 0;
+    font-size: 16px;
+}
 
 /* Bouton d'envoi : pleine largeur du formulaire */
-.contact-formulaire .btn { display: block; width: 100%; font-size: 1.15rem; }
+.contact-formulaire .btn {
+    display: block;
+    width: 100%;
+    font-size: 1.15rem;
+}
 
 /* ---------- Messages de succès et d'erreur ---------- */
-.contact-formulaire .message { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border-radius: var(--rayon); font-weight: 600; }
-.contact-formulaire .message--succes { background: #e8f6ee; border: 2px solid var(--succes); color: #1b6b3a; }
-.contact-formulaire .message--erreur { background: #fdecee; border: 2px solid var(--bordeaux); color: var(--bordeaux); }
-.contact-formulaire .message p  { margin: 0; }
-.contact-formulaire .message ul { margin: .25rem 0 0; padding-left: 1.25rem; font-weight: 400; }
+.contact-formulaire .message {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--rayon);
+    font-weight: 600;
+}
+
+.contact-formulaire .message--succes {
+    background: #e8f6ee;
+    border: 2px solid var(--succes);
+    color: #1b6b3a;
+}
+
+.contact-formulaire .message--erreur {
+    background: #fdecee;
+    border: 2px solid var(--bordeaux);
+    color: var(--bordeaux);
+}
+
+.contact-formulaire .message p {
+    margin: 0;
+}
+
+.contact-formulaire .message ul {
+    margin: .25rem 0 0;
+    padding-left: 1.25rem;
+    font-weight: 400;
+}
 
 /* ---------- Champ piège anti-robot : JAMAIS visible ---------- */
-.piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.piege {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
 
 /* ---------- Coordonnées ---------- */
-.contact-coordonnees ul { list-style: none; margin: 0 0 1.5rem; padding: 0; }
-.contact-coordonnees li { margin-bottom: .75rem; font-size: 1.15rem; }
-.contact-coordonnees a  { color: var(--bordeaux); font-weight: 600; }
-.contact-reservation { margin: 0; padding-top: 1.25rem; border-top: 1px solid #e4e1dc; }
+.contact-coordonnees ul {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+}
+
+.contact-coordonnees li {
+    margin-bottom: .75rem;
+    font-size: 1.15rem;
+}
+
+.contact-coordonnees a {
+    color: var(--bordeaux);
+    font-weight: 600;
+}
+
+.contact-reservation {
+    margin: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e4e1dc;
+}
 
 /* ---------- Tablette et mobile ---------- */
 @media (max-width: 900px) {
-    .contact-zone { grid-template-columns: 1fr; }
+    .contact-zone {
+        grid-template-columns: 1fr;
+    }
 }
+
 @media (max-width: 700px) {
-    .contact-entete h1 { font-size: 2.25rem; }   /* reste au-dessus de 32px */
-    .contact-formulaire, .contact-coordonnees { padding: 1.5rem; }
+    .contact-entete h1 {
+        font-size: 2.25rem;
+    }
+
+    /* reste au-dessus de 32px */
+    .contact-formulaire,
+    .contact-coordonnees {
+        padding: 1.5rem;
+    }
 }

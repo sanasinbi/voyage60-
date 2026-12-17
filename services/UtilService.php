@@ -6,8 +6,20 @@
 
 class UtilService
 {
-    private const NOMS_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
-                               'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    private const NOMS_MOIS = [
+        'janvier',
+        'février',
+        'mars',
+        'avril',
+        'mai',
+        'juin',
+        'juillet',
+        'août',
+        'septembre',
+        'octobre',
+        'novembre',
+        'décembre'
+    ];
 
     /**
      * Cherche une image par son nom, quelle que soit l'extension.

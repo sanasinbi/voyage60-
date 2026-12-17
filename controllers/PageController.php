@@ -42,27 +42,55 @@ class PageController
 
         // ---- Nos engagements ----
         $engagements = [
-            ['icone' => '🤝', 'titre' => 'Accompagnement humain',
-             'texte' => 'Un guide dédié suit chaque groupe du départ jusqu’au retour et reste joignable à tout moment.'],
-            ['icone' => '🐢', 'titre' => 'Un rythme adapté',
-             'texte' => 'Étapes courtes, pauses régulières et hébergements confortables : on prend le temps de profiter.'],
-            ['icone' => '🛡️', 'titre' => 'Sérénité et sécurité',
-             'texte' => 'Réservation simple, assistance sur place et annulation possible avant le départ.'],
-            ['icone' => '👥', 'titre' => 'Convivialité',
-             'texte' => 'Voyager en groupe, c’est partager de beaux moments et se faire de nouveaux amis.'],
+            [
+                'icone' => '🤝',
+                'titre' => 'Accompagnement humain',
+                'texte' => 'Un guide dédié suit chaque groupe du départ jusqu’au retour et reste joignable à tout moment.'
+            ],
+            [
+                'icone' => '🐢',
+                'titre' => 'Un rythme adapté',
+                'texte' => 'Étapes courtes, pauses régulières et hébergements confortables : on prend le temps de profiter.'
+            ],
+            [
+                'icone' => '🛡️',
+                'titre' => 'Sérénité et sécurité',
+                'texte' => 'Réservation simple, assistance sur place et annulation possible avant le départ.'
+            ],
+            [
+                'icone' => '👥',
+                'titre' => 'Convivialité',
+                'texte' => 'Voyager en groupe, c’est partager de beaux moments et se faire de nouveaux amis.'
+            ],
         ];
 
         // ---- Les 4 catégories ----
         // 'id' = id_categorie dans la table categorie ; 'base' = nom du fichier image (sans extension)
         $categories = [
-            ['id' => 1, 'nom' => 'Plage',            'base' => 'plage',
-             'texte' => 'Détente en bord de mer : sable fin, eaux calmes et promenades sans effort.'],
-            ['id' => 2, 'nom' => 'Relaxation & Spa', 'base' => 'spa',
-             'texte' => 'Cures thermales, massages et moments de bien-être pour se ressourcer.'],
-            ['id' => 3, 'nom' => 'Pet-friendly',     'base' => 'petfriendly',
-             'texte' => 'Voyagez avec votre compagnon à quatre pattes, sans le laisser derrière vous.'],
-            ['id' => 4, 'nom' => 'Culinaire',        'base' => 'culinaire',
-             'texte' => 'Marchés, tables locales et ateliers de cuisine à la découverte des saveurs.'],
+            [
+                'id' => 1,
+                'nom' => 'Plage',
+                'base' => 'plage',
+                'texte' => 'Détente en bord de mer : sable fin, eaux calmes et promenades sans effort.'
+            ],
+            [
+                'id' => 2,
+                'nom' => 'Relaxation & Spa',
+                'base' => 'spa',
+                'texte' => 'Cures thermales, massages et moments de bien-être pour se ressourcer.'
+            ],
+            [
+                'id' => 3,
+                'nom' => 'Pet-friendly',
+                'base' => 'petfriendly',
+                'texte' => 'Voyagez avec votre compagnon à quatre pattes, sans le laisser derrière vous.'
+            ],
+            [
+                'id' => 4,
+                'nom' => 'Culinaire',
+                'base' => 'culinaire',
+                'texte' => 'Marchés, tables locales et ateliers de cuisine à la découverte des saveurs.'
+            ],
         ];
         foreach ($categories as &$cat) {
             $cat['image'] = UtilService::trouverImage('/assets/img/categories', $cat['base']);
@@ -71,24 +99,41 @@ class PageController
 
         // ---- Comment ça marche (3 étapes) ----
         $etapes = [
-            ['icone' => '🔎', 'titre' => 'Choisissez votre circuit',
-             'texte' => 'Parcourez nos circuits par catégorie, destination ou date de départ.'],
-            ['icone' => '📝', 'titre' => 'Réservez en ligne',
-             'texte' => 'Choisissez votre départ, joignez votre justificatif et sélectionnez votre mode de paiement.'],
-            ['icone' => '🧳', 'titre' => 'Voyagez accompagné',
-             'texte' => 'Une fois votre réservation confirmée, rejoignez le groupe WhatsApp et partez avec votre guide.'],
+            [
+                'icone' => '🔎',
+                'titre' => 'Choisissez votre circuit',
+                'texte' => 'Parcourez nos circuits par catégorie, destination ou date de départ.'
+            ],
+            [
+                'icone' => '📝',
+                'titre' => 'Réservez en ligne',
+                'texte' => 'Choisissez votre départ, joignez votre justificatif et sélectionnez votre mode de paiement.'
+            ],
+            [
+                'icone' => '🧳',
+                'titre' => 'Voyagez accompagné',
+                'texte' => 'Une fois votre réservation confirmée, rejoignez le groupe WhatsApp et partez avec votre guide.'
+            ],
         ];
 
         // ---- Questions fréquentes ----
         $faq = [
-            ['question' => 'Dois-je voyager accompagné ?',
-             'reponse'  => 'Non. Vous pouvez partir seul, en couple ou entre amis : chaque départ est un voyage en groupe, avec un guide dédié.'],
-            ['question' => 'Comment se passe la réservation ?',
-             'reponse'  => 'Vous choisissez un départ, joignez votre justificatif et sélectionnez votre mode de paiement (carte bancaire, virement ou chèque). Notre équipe vérifie votre dossier puis confirme votre réservation.'],
-            ['question' => 'Puis-je annuler ma réservation ?',
-             'reponse'  => 'Oui, en ligne depuis votre espace « Mes réservations », tant que le départ a lieu dans plus de 7 jours. Au-delà, contactez notre équipe.'],
-            ['question' => 'Puis-je voyager avec mon animal ?',
-             'reponse'  => 'Oui, dans la catégorie Pet-friendly, conçue pour voyager avec votre compagnon.'],
+            [
+                'question' => 'Dois-je voyager accompagné ?',
+                'reponse'  => 'Non. Vous pouvez partir seul, en couple ou entre amis : chaque départ est un voyage en groupe, avec un guide dédié.'
+            ],
+            [
+                'question' => 'Comment se passe la réservation ?',
+                'reponse'  => 'Vous choisissez un départ, joignez votre justificatif et sélectionnez votre mode de paiement (carte bancaire, virement ou chèque). Notre équipe vérifie votre dossier puis confirme votre réservation.'
+            ],
+            [
+                'question' => 'Puis-je annuler ma réservation ?',
+                'reponse'  => 'Oui, en ligne depuis votre espace « Mes réservations », tant que le départ a lieu dans plus de 7 jours. Au-delà, contactez notre équipe.'
+            ],
+            [
+                'question' => 'Puis-je voyager avec mon animal ?',
+                'reponse'  => 'Oui, dans la catégorie Pet-friendly, conçue pour voyager avec votre compagnon.'
+            ],
         ];
 
         require BASE_PATH . '/views/client/a_propos.php';
@@ -185,8 +230,13 @@ class PageController
         $message   = trim((string) ($_POST['message'] ?? ''));
 
         // En cas d'erreur, on réaffiche ce que la personne a saisi
-        $old = ['nom' => $nom, 'email' => $email, 'telephone' => $telephone,
-                'sujet' => $sujet, 'message' => $message];
+        $old = [
+            'nom' => $nom,
+            'email' => $email,
+            'telephone' => $telephone,
+            'sujet' => $sujet,
+            'message' => $message
+        ];
 
         // ---- 3. Vérifications (une phrase claire par problème) ----
         $erreurs = [];
@@ -230,8 +280,11 @@ class PageController
         } catch (Throwable $e) {
             // Débogage : décommentez la ligne suivante
             // echo $e->getMessage(); exit;
-            $this->retourContact('erreur',
-                ['Votre message n’a pas pu être envoyé. Merci de réessayer dans quelques instants.'], $old);
+            $this->retourContact(
+                'erreur',
+                ['Votre message n’a pas pu être envoyé. Merci de réessayer dans quelques instants.'],
+                $old
+            );
         }
 
         $_SESSION['contact_dernier'] = time();

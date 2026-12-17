@@ -3,6 +3,9 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'incidents';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_dashboard.php';
+$groupes = $groupes ?? [];
+$filtreGroupe = $filtreGroupe ?? [];
+$filtreStatut = $filtreStatut ?? [];
 ?>
 
 <div class="incidents-header">
@@ -91,7 +94,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                 <?php if (!empty($inc['reponse_admin'])): ?>
                     <div class="admin-reply-box">
                         <span class="admin-reply-header">
-Réponse de l'agence<?= !empty($inc['date_maj_admin']) ? ' (' . htmlspecialchars(substr($inc['date_maj_admin'], 0, 10)) . ')' : '' ?>                        </span>
+                            Réponse de l'agence<?= !empty($inc['date_maj_admin']) ? ' (' . htmlspecialchars(substr($inc['date_maj_admin'], 0, 10)) . ')' : '' ?> </span>
                         <?= nl2br(htmlspecialchars($inc['reponse_admin'])) ?>
                     </div>
                 <?php endif; ?>
@@ -100,7 +103,7 @@ Réponse de l'agence<?= !empty($inc['date_maj_admin']) ? ' (' . htmlspecialchars
     </div>
 <?php endif; ?>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

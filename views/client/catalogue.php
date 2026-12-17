@@ -5,7 +5,9 @@
 // Une vue ne fait QUE de l'affichage (aucun SQL ici).
 // ============================================================
 require BASE_PATH . '/views/partials/header.php';
-
+$circuits = $circuits ?? [];
+$filtresActifs = $filtresActifs ?? [];
+$erreur = $erreur ?? [];
 /**
  * Retourne le nom de fichier image d'un circuit dans assets/img/circuits/,
  * en priorité depuis $imageEnBase, puis via le motif "circuit-<id>.*".
@@ -98,7 +100,7 @@ function trouverImageCircuit(int $idCircuit, ?string $imageEnBase): ?string
 
                             <!-- Bouton : le texte caché précise le circuit aux lecteurs d'écran -->
                             <a class="btn-reserver"
-                               href="<?= BASE_URL ?>/index.php?page=circuit&amp;id=<?= $idCircuit ?>">
+                                href="<?= BASE_URL ?>/index.php?page=circuit&amp;id=<?= $idCircuit ?>">
                                 Réserver ce circuit
                                 <span class="sr-only"> : <?= htmlspecialchars($c['libelle']) ?></span>
                             </a>
@@ -108,9 +110,9 @@ function trouverImageCircuit(int $idCircuit, ?string $imageEnBase): ?string
                             <?php if ($nomImage !== null): ?>
                                 <!-- Le CSS recadre l'image quel que soit son format -->
                                 <img class="circuit-image"
-                                     src="<?= BASE_URL ?>/assets/img/circuits/<?= rawurlencode($nomImage) ?>"
-                                     alt="Photo du circuit <?= htmlspecialchars($c['libelle']) ?>"
-                                     loading="lazy">
+                                    src="<?= BASE_URL ?>/assets/img/circuits/<?= rawurlencode($nomImage) ?>"
+                                    alt="Photo du circuit <?= htmlspecialchars($c['libelle']) ?>"
+                                    loading="lazy">
                             <?php else: ?>
                                 <!-- Pas de photo ou fichier introuvable : bloc gris à la place -->
                                 <div class="circuit-image circuit-image--vide" aria-hidden="true"></div>

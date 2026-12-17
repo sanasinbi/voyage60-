@@ -4,6 +4,8 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'incidents';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
+$filtreStatut = $filtreStatut ?? [];
+$statutsAutorises = $statutsAutorises ?? [];
 ?>
 
 
@@ -12,12 +14,12 @@ require BASE_PATH . '/views/partials/sidebar_admin.php';
 
 <nav class="tabs-bar" aria-label="Filtrer les incidents">
     <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=incidents&amp;statut=tous"
-       class="tab-link <?= $filtreStatut === 'tous' ? 'active' : '' ?>">
+        class="tab-link <?= $filtreStatut === 'tous' ? 'active' : '' ?>">
         Tous
     </a>
     <?php foreach ($statutsAutorises as $st): ?>
         <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=incidents&amp;statut=<?= urlencode($st) ?>"
-           class="tab-link <?= $filtreStatut === $st ? 'active' : '' ?>">
+            class="tab-link <?= $filtreStatut === $st ? 'active' : '' ?>">
             <?= htmlspecialchars($st) ?>
         </a>
     <?php endforeach; ?>
@@ -81,7 +83,7 @@ require BASE_PATH . '/views/partials/sidebar_admin.php';
                         </td>
                         <td>
                             <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=incident-detail&amp;id=<?= (int) $inc['id_incident'] ?>"
-                               class="btn-gerer">
+                                class="btn-gerer">
                                 Gérer
                             </a>
                         </td>
@@ -92,7 +94,7 @@ require BASE_PATH . '/views/partials/sidebar_admin.php';
     </table>
 </div>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>
