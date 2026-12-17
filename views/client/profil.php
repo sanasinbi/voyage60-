@@ -6,7 +6,10 @@
 // Une vue ne fait QUE de l'affichage.
 // ============================================================
 require BASE_PATH . '/views/partials/header.php';
-
+$csrf = $csrf ?? '';
+$flash = $flash ?? [];
+$erreur = $erreur ?? [];
+$suppressionBloquee = $suppressionBloquee ?? [];
 // Affiche le message de succès/erreur s'il concerne la section donnée
 $message = function (string $section) use ($flash): void {
     if (!$flash || ($flash['section'] ?? '') !== $section) {
@@ -14,7 +17,7 @@ $message = function (string $section) use ($flash): void {
     }
     $ok = $flash['type'] === 'succes';
     echo '<p class="message message--' . ($ok ? 'succes' : 'erreur') . '" role="' . ($ok ? 'status' : 'alert') . '">'
-       . htmlspecialchars($flash['message']) . '</p>';
+        . htmlspecialchars($flash['message']) . '</p>';
 };
 
 // Valeur d'un champ : ce qui vient d'être saisi (en cas d'erreur), sinon la valeur en base
@@ -27,7 +30,8 @@ $valeur = fn(string $champ): string => htmlspecialchars((string) ($old[$champ] ?
 
             <h1>Mon profil</h1>
 
-            <?php $ongletActif = 'profil'; require BASE_PATH . '/views/partials/menu_compte.php'; ?>
+            <?php $ongletActif = 'profil';
+            require BASE_PATH . '/views/partials/menu_compte.php'; ?>
 
             <?php if ($erreur): ?>
                 <p class="catalogue-vide">Votre profil est momentanément indisponible. Merci de réessayer dans quelques instants.</p>
@@ -45,32 +49,32 @@ $valeur = fn(string $champ): string => htmlspecialchars((string) ($old[$champ] ?
                         <div class="champ-form">
                             <label for="prenom">Prénom</label>
                             <input type="text" id="prenom" name="prenom" required maxlength="50"
-                                   autocomplete="given-name" value="<?= $valeur('prenom') ?>">
+                                autocomplete="given-name" value="<?= $valeur('prenom') ?>">
                         </div>
 
                         <div class="champ-form">
                             <label for="nom">Nom</label>
                             <input type="text" id="nom" name="nom" required maxlength="50"
-                                   autocomplete="family-name" value="<?= $valeur('nom') ?>">
+                                autocomplete="family-name" value="<?= $valeur('nom') ?>">
                         </div>
 
                         <div class="champ-form champ-form--large">
                             <label for="email">Adresse e-mail</label>
                             <input type="email" id="email" name="email" required maxlength="100"
-                                   autocomplete="email" value="<?= $valeur('email') ?>">
+                                autocomplete="email" value="<?= $valeur('email') ?>">
                         </div>
 
                         <div class="champ-form">
                             <label for="tel">Téléphone</label>
                             <input type="tel" id="tel" name="tel" maxlength="20"
-                                   autocomplete="tel" value="<?= $valeur('tel') ?>">
+                                autocomplete="tel" value="<?= $valeur('tel') ?>">
                         </div>
 
                         <div class="champ-form">
                             <label for="date_naissance">Date de naissance</label>
                             <input type="date" id="date_naissance" name="date_naissance"
-                                   max="<?= date('Y-m-d') ?>"
-                                   autocomplete="bday" value="<?= $valeur('date_naissance') ?>">
+                                max="<?= date('Y-m-d') ?>"
+                                autocomplete="bday" value="<?= $valeur('date_naissance') ?>">
                         </div>
 
                         <button type="submit" class="btn">Enregistrer mes informations</button>
@@ -88,19 +92,19 @@ $valeur = fn(string $champ): string => htmlspecialchars((string) ($old[$champ] ?
                         <div class="champ-form champ-form--large">
                             <label for="mdp_actuel">Mot de passe actuel</label>
                             <input type="password" id="mdp_actuel" name="mdp_actuel" required
-                                   autocomplete="current-password">
+                                autocomplete="current-password">
                         </div>
 
                         <div class="champ-form">
                             <label for="mdp_nouveau">Nouveau mot de passe</label>
                             <input type="password" id="mdp_nouveau" name="mdp_nouveau" required minlength="8"
-                                   autocomplete="new-password" aria-describedby="mdp-aide">
+                                autocomplete="new-password" aria-describedby="mdp-aide">
                         </div>
 
                         <div class="champ-form">
                             <label for="mdp_confirmation">Confirmer le nouveau mot de passe</label>
                             <input type="password" id="mdp_confirmation" name="mdp_confirmation" required minlength="8"
-                                   autocomplete="new-password">
+                                autocomplete="new-password">
                         </div>
 
                         <p class="aide champ-form--large" id="mdp-aide">8 caractères minimum.</p>
@@ -116,9 +120,9 @@ $valeur = fn(string $champ): string => htmlspecialchars((string) ($old[$champ] ?
 
                     <div class="zone-danger">
                         <p>La suppression est <strong>définitive</strong>. Votre nom, votre e-mail, votre téléphone,
-                           votre date de naissance, vos justificatifs et vos avis seront effacés, et vous ne pourrez plus
-                           vous connecter. Seules les données de paiement de vos voyages passés sont conservées,
-                           sans lien avec votre identité (obligation comptable).</p>
+                            votre date de naissance, vos justificatifs et vos avis seront effacés, et vous ne pourrez plus
+                            vous connecter. Seules les données de paiement de vos voyages passés sont conservées,
+                            sans lien avec votre identité (obligation comptable).</p>
 
                         <?php if ($suppressionBloquee): ?>
                             <!-- Réservation à venir : suppression impossible tant qu'elle n'est pas annulée -->
@@ -137,7 +141,7 @@ $valeur = fn(string $champ): string => htmlspecialchars((string) ($old[$champ] ?
                                         <div class="champ-form">
                                             <label for="mdp_suppression">Saisissez votre mot de passe pour confirmer</label>
                                             <input type="password" id="mdp_suppression" name="mdp" required
-                                                   autocomplete="current-password">
+                                                autocomplete="current-password">
                                         </div>
 
                                         <label class="checkbox-confirm">

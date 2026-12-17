@@ -102,7 +102,7 @@ class GuideController
     public function espace(): void
     {
 
-          // Bloque l'accès (403) si ce n'est pas un guide connecté
+        // Bloque l'accès (403) si ce n'est pas un guide connecté
         AuthService::requireRole('guide');
 
         $pageTitle = 'Espace guide';
@@ -465,7 +465,7 @@ class GuideController
     {
         $pdo = getDB();
         $userId = $this->getGuideId();
-                $messageFeedback = null;
+        $messageFeedback = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['param_action']) && $userId > 0) {
             if ($_POST['param_action'] === 'profil') {
@@ -525,7 +525,7 @@ class GuideController
         $stmtUser->execute(['id' => $userId]);
         $utilisateur = $stmtUser->fetch() ?: [];
 
-       $guideName = trim(($utilisateur['prenom'] ?? '') . ' ' . ($utilisateur['nom'] ?? '')) ?: 'Guide';
+        $guideName = trim(($utilisateur['prenom'] ?? '') . ' ' . ($utilisateur['nom'] ?? '')) ?: 'Guide';
         $pageTitle = 'Paramètres — Espace Guide';
         require BASE_PATH . '/views/guide/parametres.php';
     }

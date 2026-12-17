@@ -4,8 +4,9 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'guides';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
-
+$utilisateurEdition = $utilisateurEdition ?? [];
 $enEdition = !empty($utilisateurEdition);
+
 ?>
 
 <h1 class="admin-title">Gestion des guides accompagnateurs</h1>
@@ -32,22 +33,22 @@ $enEdition = !empty($utilisateurEdition);
             <div class="field">
                 <label for="prenom">Prénom *</label>
                 <input type="text" id="prenom" name="prenom" required
-                       value="<?= htmlspecialchars((string) ($utilisateurEdition['prenom'] ?? '')) ?>">
+                    value="<?= htmlspecialchars((string) ($utilisateurEdition['prenom'] ?? '')) ?>">
             </div>
             <div class="field">
                 <label for="nom">Nom *</label>
                 <input type="text" id="nom" name="nom" required
-                       value="<?= htmlspecialchars((string) ($utilisateurEdition['nom'] ?? '')) ?>">
+                    value="<?= htmlspecialchars((string) ($utilisateurEdition['nom'] ?? '')) ?>">
             </div>
             <div class="field">
                 <label for="email">E-mail professionnel *</label>
                 <input type="email" id="email" name="email" required
-                       value="<?= htmlspecialchars((string) ($utilisateurEdition['email'] ?? '')) ?>">
+                    value="<?= htmlspecialchars((string) ($utilisateurEdition['email'] ?? '')) ?>">
             </div>
             <div class="field">
                 <label for="tel">Téléphone d'astreinte</label>
                 <input type="text" id="tel" name="tel"
-                       value="<?= htmlspecialchars((string) ($utilisateurEdition['tel'] ?? '')) ?>">
+                    value="<?= htmlspecialchars((string) ($utilisateurEdition['tel'] ?? '')) ?>">
             </div>
             <div class="field">
                 <label for="mot_de_passe">
@@ -81,7 +82,9 @@ $enEdition = !empty($utilisateurEdition);
         </thead>
         <tbody>
             <?php if (empty($utilisateurs)): ?>
-                <tr><td colspan="4">Aucun guide enregistré.</td></tr>
+                <tr>
+                    <td colspan="4">Aucun guide enregistré.</td>
+                </tr>
             <?php else: ?>
                 <?php foreach ($utilisateurs as $u): ?>
                     <tr>
@@ -94,11 +97,11 @@ $enEdition = !empty($utilisateurEdition);
                         <td>
                             <div class="actions-cell">
                                 <a class="btn-edit"
-                                   href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=guides&amp;edit=<?= (int) $u['id_utilisateur'] ?>">
+                                    href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=guides&amp;edit=<?= (int) $u['id_utilisateur'] ?>">
                                     Modifier
                                 </a>
                                 <form method="POST" action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=guides"
-                                      onsubmit="return confirm('Supprimer ce compte guide ?');">
+                                    onsubmit="return confirm('Supprimer ce compte guide ?');">
                                     <input type="hidden" name="crud_action" value="supprimer">
                                     <input type="hidden" name="id_utilisateur" value="<?= (int) $u['id_utilisateur'] ?>">
                                     <button type="submit" class="btn-delete">Supprimer</button>
@@ -112,7 +115,7 @@ $enEdition = !empty($utilisateurEdition);
     </table>
 </div>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

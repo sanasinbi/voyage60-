@@ -4,7 +4,9 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'circuits';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
-
+$circuits = $circuits ?? [];
+$voyages = $voyages ?? [];
+$guides = $guides ?? [];
 // Garde l'onglet correspondant à la dernière action POST, ou 'voyage' par défaut
 $ongletActif = $_GET['onglet'] ?? 'voyage';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['form_type'])) {
@@ -55,13 +57,13 @@ $aujourdhui = date('Y-m-d');
 <!-- Choix du formulaire à afficher -->
 <div class="mode-switcher" role="tablist" aria-label="Choisir une action">
     <button type="button" id="btn-mode-voyage"
-            class="mode-btn <?= $ongletActif === 'voyage' ? 'active' : '' ?>"
-            onclick="changerMode('voyage')">
+        class="mode-btn <?= $ongletActif === 'voyage' ? 'active' : '' ?>"
+        onclick="changerMode('voyage')">
         Planifier un voyage
     </button>
     <button type="button" id="btn-mode-circuit"
-            class="mode-btn <?= $ongletActif === 'circuit' ? 'active' : '' ?>"
-            onclick="changerMode('circuit')">
+        class="mode-btn <?= $ongletActif === 'circuit' ? 'active' : '' ?>"
+        onclick="changerMode('circuit')">
         Créer un circuit
     </button>
 </div>
@@ -137,9 +139,9 @@ $aujourdhui = date('Y-m-d');
         <!-- Barre de filtres : Voyages planifiés -->
         <div class="table-filters" aria-label="Filtrer les voyages planifiés">
             <input type="search"
-                   id="filtre-voyage-texte"
-                   placeholder="Rechercher un voyage, circuit ou lieu..."
-                   oninput="filtrerTableVoyages()">
+                id="filtre-voyage-texte"
+                placeholder="Rechercher un voyage, circuit ou lieu..."
+                oninput="filtrerTableVoyages()">
 
             <select id="filtre-voyage-guide" onchange="filtrerTableVoyages()">
                 <option value="">Tous les guides</option>
@@ -176,7 +178,9 @@ $aujourdhui = date('Y-m-d');
                 </thead>
                 <tbody>
                     <?php if (empty($voyages)): ?>
-                        <tr class="row-empty-initial"><td colspan="7">Aucun voyage planifié.</td></tr>
+                        <tr class="row-empty-initial">
+                            <td colspan="7">Aucun voyage planifié.</td>
+                        </tr>
                     <?php else: ?>
                         <?php foreach ($voyages as $v): ?>
                             <?php
@@ -209,8 +213,8 @@ $aujourdhui = date('Y-m-d');
                                 <td><?= (int) $v['nb_inscrits'] ?></td>
                                 <td>
                                     <form method="POST"
-                                          action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=circuits&amp;onglet=voyage"
-                                          onsubmit="return confirm('Supprimer ce voyage planifié ?');">
+                                        action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=circuits&amp;onglet=voyage"
+                                        onsubmit="return confirm('Supprimer ce voyage planifié ?');">
                                         <input type="hidden" name="form_type" value="supprimer_voyage">
                                         <input type="hidden" name="id_groupe" value="<?= (int) $v['id_groupe'] ?>">
                                         <button type="submit" class="btn-delete">Supprimer</button>
@@ -236,8 +240,8 @@ $aujourdhui = date('Y-m-d');
 
         <!-- enctype="multipart/form-data" est obligatoire pour envoyer un fichier image en POST -->
         <form method="POST"
-              enctype="multipart/form-data"
-              action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=circuits&amp;onglet=circuit">
+            enctype="multipart/form-data"
+            action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=circuits&amp;onglet=circuit">
             <input type="hidden" name="form_type" value="creer_circuit">
 
             <div class="fields-stack">
@@ -281,10 +285,10 @@ $aujourdhui = date('Y-m-d');
                 <div class="field">
                     <label for="image_circuit">Ajouter une image du circuit</label>
                     <input type="file"
-                           id="image_circuit"
-                           name="image_circuit"
-                           accept="image/jpeg,image/png,image/webp"
-                           onchange="apercuImageCircuit(this)">
+                        id="image_circuit"
+                        name="image_circuit"
+                        accept="image/jpeg,image/png,image/webp"
+                        onchange="apercuImageCircuit(this)">
                     <span class="field-help">Formats acceptés : JPG, PNG ou WEBP. Le fichier sera enregistré sous <code>circuit-&lt;id&gt;</code> dans <code>assets/img/circuits/</code>.</span>
                     <div class="image-preview-wrap" id="apercu-circuit-wrap">
                         <img id="apercu-circuit-img" src="" alt="Aperçu de l'image du circuit">
@@ -305,9 +309,9 @@ $aujourdhui = date('Y-m-d');
         <!-- Barre de filtres : Catalogue des circuits -->
         <div class="table-filters" aria-label="Filtrer le catalogue des circuits">
             <input type="search"
-                   id="filtre-circuit-texte"
-                   placeholder="Rechercher un circuit ou une destination..."
-                   oninput="filtrerTableCircuits()">
+                id="filtre-circuit-texte"
+                placeholder="Rechercher un circuit ou une destination..."
+                oninput="filtrerTableCircuits()">
 
             <select id="filtre-circuit-lieu" onchange="filtrerTableCircuits()">
                 <option value="">Tous les lieux</option>
@@ -342,7 +346,9 @@ $aujourdhui = date('Y-m-d');
                 </thead>
                 <tbody>
                     <?php if (empty($circuits)): ?>
-                        <tr class="row-empty-initial"><td colspan="6">Aucun circuit enregistré.</td></tr>
+                        <tr class="row-empty-initial">
+                            <td colspan="6">Aucun circuit enregistré.</td>
+                        </tr>
                     <?php else: ?>
                         <?php foreach ($circuits as $c): ?>
                             <?php
@@ -360,8 +366,8 @@ $aujourdhui = date('Y-m-d');
                                 <td><?= $nbDeparts ?></td>
                                 <td>
                                     <form method="POST"
-                                          action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=circuits&amp;onglet=circuit"
-                                          onsubmit="return confirm('Supprimer ce circuit du catalogue ?');">
+                                        action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=circuits&amp;onglet=circuit"
+                                        onsubmit="return confirm('Supprimer ce circuit du catalogue ?');">
                                         <input type="hidden" name="form_type" value="supprimer_circuit">
                                         <input type="hidden" name="id_circuit" value="<?= (int) $c['id_circuit'] ?>">
                                         <button type="submit" class="btn-delete">Supprimer</button>
@@ -380,157 +386,157 @@ $aujourdhui = date('Y-m-d');
 </div>
 
 <script>
-function changerMode(mode) {
-    const estVoyage = mode === 'voyage';
-    document.getElementById('panel-voyage').style.display = estVoyage ? '' : 'none';
-    document.getElementById('panel-circuit').style.display = estVoyage ? 'none' : '';
-    document.getElementById('btn-mode-voyage').classList.toggle('active', estVoyage);
-    document.getElementById('btn-mode-circuit').classList.toggle('active', !estVoyage);
-}
-
-// Calcule automatiquement la date de fin à partir de la durée du circuit et de la date de début
-function calculerDateFinAuto() {
-    const selectCircuit = document.getElementById('id_circuit');
-    const dateDebutInput = document.getElementById('date_debut');
-    const dateFinInput = document.getElementById('date_fin');
-    const infoDuree = document.getElementById('info-duree-auto');
-
-    if (!selectCircuit || !dateDebutInput || !dateFinInput) {
-        return;
+    function changerMode(mode) {
+        const estVoyage = mode === 'voyage';
+        document.getElementById('panel-voyage').style.display = estVoyage ? '' : 'none';
+        document.getElementById('panel-circuit').style.display = estVoyage ? 'none' : '';
+        document.getElementById('btn-mode-voyage').classList.toggle('active', estVoyage);
+        document.getElementById('btn-mode-circuit').classList.toggle('active', !estVoyage);
     }
 
-    const optionChoisie = selectCircuit.options[selectCircuit.selectedIndex];
-    const dureeJours = optionChoisie ? parseInt(optionChoisie.getAttribute('data-duree') || '0', 10) : 0;
-    const dateDebutVal = dateDebutInput.value;
+    // Calcule automatiquement la date de fin à partir de la durée du circuit et de la date de début
+    function calculerDateFinAuto() {
+        const selectCircuit = document.getElementById('id_circuit');
+        const dateDebutInput = document.getElementById('date_debut');
+        const dateFinInput = document.getElementById('date_fin');
+        const infoDuree = document.getElementById('info-duree-auto');
 
-    if (dureeJours > 0 && dateDebutVal) {
-        const parties = dateDebutVal.split('-').map(Number);
-        if (parties.length === 3 && !parties.some(Number.isNaN)) {
-            const dateObj = new Date(Date.UTC(parties[0], parties[1] - 1, parties[2]));
-            dateObj.setUTCDate(dateObj.getUTCDate() + Math.max(0, dureeJours - 1));
-
-            const annee = dateObj.getUTCFullYear();
-            const mois = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-            const jour = String(dateObj.getUTCDate()).padStart(2, '0');
-
-            dateFinInput.value = `${annee}-${mois}-${jour}`;
-            if (infoDuree) {
-                infoDuree.textContent = `Calculée automatiquement sur ${dureeJours} jour${dureeJours > 1 ? 's' : ''}.`;
-            }
+        if (!selectCircuit || !dateDebutInput || !dateFinInput) {
             return;
         }
-    }
 
-    if (infoDuree) {
-        infoDuree.textContent = dureeJours > 0
-            ? `Durée du circuit : ${dureeJours} jour${dureeJours > 1 ? 's' : ''}. Choisissez une date de début.`
-            : 'Sélectionnez un circuit et une date de début.';
-    }
-}
+        const optionChoisie = selectCircuit.options[selectCircuit.selectedIndex];
+        const dureeJours = optionChoisie ? parseInt(optionChoisie.getAttribute('data-duree') || '0', 10) : 0;
+        const dateDebutVal = dateDebutInput.value;
 
-// Filtre dynamique du tableau Voyages planifiés
-function filtrerTableVoyages() {
-    const texte = (document.getElementById('filtre-voyage-texte')?.value || '').trim().toLowerCase();
-    const guide = (document.getElementById('filtre-voyage-guide')?.value || '').trim().toLowerCase();
-    const statut = (document.getElementById('filtre-voyage-statut')?.value || '').trim();
+        if (dureeJours > 0 && dateDebutVal) {
+            const parties = dateDebutVal.split('-').map(Number);
+            if (parties.length === 3 && !parties.some(Number.isNaN)) {
+                const dateObj = new Date(Date.UTC(parties[0], parties[1] - 1, parties[2]));
+                dateObj.setUTCDate(dateObj.getUTCDate() + Math.max(0, dureeJours - 1));
 
-    const lignes = document.querySelectorAll('#table-voyages tbody tr.row-voyage');
-    let visibles = 0;
+                const annee = dateObj.getUTCFullYear();
+                const mois = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+                const jour = String(dateObj.getUTCDate()).padStart(2, '0');
 
-    lignes.forEach((tr) => {
-        const matchTexte = texte === '' || (tr.dataset.texte || '').includes(texte);
-        const matchGuide = guide === '' || (tr.dataset.guide || '') === guide;
-        const matchStatut = statut === '' || (tr.dataset.statut || '') === statut;
-
-        const afficher = matchTexte && matchGuide && matchStatut;
-        tr.style.display = afficher ? '' : 'none';
-        if (afficher) {
-            visibles++;
+                dateFinInput.value = `${annee}-${mois}-${jour}`;
+                if (infoDuree) {
+                    infoDuree.textContent = `Calculée automatiquement sur ${dureeJours} jour${dureeJours > 1 ? 's' : ''}.`;
+                }
+                return;
+            }
         }
-    });
 
-    const ligneAucun = document.getElementById('row-voyages-aucun');
-    if (ligneAucun) {
-        ligneAucun.style.display = (lignes.length > 0 && visibles === 0) ? '' : 'none';
-    }
-
-    const compteur = document.getElementById('compteur-voyages');
-    if (compteur) {
-        compteur.textContent = `${visibles} / ${lignes.length} affiché(s)`;
-    }
-}
-
-function reinitialiserFiltresVoyages() {
-    const inputTexte = document.getElementById('filtre-voyage-texte');
-    const selectGuide = document.getElementById('filtre-voyage-guide');
-    const selectStatut = document.getElementById('filtre-voyage-statut');
-    if (inputTexte) inputTexte.value = '';
-    if (selectGuide) selectGuide.value = '';
-    if (selectStatut) selectStatut.value = '';
-    filtrerTableVoyages();
-}
-
-// Filtre dynamique du tableau Catalogue des circuits
-function filtrerTableCircuits() {
-    const texte = (document.getElementById('filtre-circuit-texte')?.value || '').trim().toLowerCase();
-    const lieu = (document.getElementById('filtre-circuit-lieu')?.value || '').trim().toLowerCase();
-    const departs = (document.getElementById('filtre-circuit-departs')?.value || '').trim();
-
-    const lignes = document.querySelectorAll('#table-circuits tbody tr.row-circuit');
-    let visibles = 0;
-
-    lignes.forEach((tr) => {
-        const matchTexte = texte === '' || (tr.dataset.texte || '').includes(texte);
-        const matchLieu = lieu === '' || (tr.dataset.lieu || '') === lieu;
-        const matchDeparts = departs === '' || (tr.dataset.departs || '') === departs;
-
-        const afficher = matchTexte && matchLieu && matchDeparts;
-        tr.style.display = afficher ? '' : 'none';
-        if (afficher) {
-            visibles++;
+        if (infoDuree) {
+            infoDuree.textContent = dureeJours > 0 ?
+                `Durée du circuit : ${dureeJours} jour${dureeJours > 1 ? 's' : ''}. Choisissez une date de début.` :
+                'Sélectionnez un circuit et une date de début.';
         }
-    });
-
-    const ligneAucun = document.getElementById('row-circuits-aucun');
-    if (ligneAucun) {
-        ligneAucun.style.display = (lignes.length > 0 && visibles === 0) ? '' : 'none';
     }
 
-    const compteur = document.getElementById('compteur-circuits');
-    if (compteur) {
-        compteur.textContent = `${visibles} / ${lignes.length} affiché(s)`;
-    }
-}
+    // Filtre dynamique du tableau Voyages planifiés
+    function filtrerTableVoyages() {
+        const texte = (document.getElementById('filtre-voyage-texte')?.value || '').trim().toLowerCase();
+        const guide = (document.getElementById('filtre-voyage-guide')?.value || '').trim().toLowerCase();
+        const statut = (document.getElementById('filtre-voyage-statut')?.value || '').trim();
 
-function reinitialiserFiltresCircuits() {
-    const inputTexte = document.getElementById('filtre-circuit-texte');
-    const selectLieu = document.getElementById('filtre-circuit-lieu');
-    const selectDeparts = document.getElementById('filtre-circuit-departs');
-    if (inputTexte) inputTexte.value = '';
-    if (selectLieu) selectLieu.value = '';
-    if (selectDeparts) selectDeparts.value = '';
-    filtrerTableCircuits();
-}
+        const lignes = document.querySelectorAll('#table-voyages tbody tr.row-voyage');
+        let visibles = 0;
 
-// Affiche un aperçu local de l'image choisie avant l'envoi du formulaire
-function apercuImageCircuit(input) {
-    const wrap = document.getElementById('apercu-circuit-wrap');
-    const img = document.getElementById('apercu-circuit-img');
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            img.src = e.target.result;
-            wrap.style.display = 'block';
-        };
-        reader.readAsDataURL(input.files[0]);
-    } else {
-        img.src = '';
-        wrap.style.display = 'none';
+        lignes.forEach((tr) => {
+            const matchTexte = texte === '' || (tr.dataset.texte || '').includes(texte);
+            const matchGuide = guide === '' || (tr.dataset.guide || '') === guide;
+            const matchStatut = statut === '' || (tr.dataset.statut || '') === statut;
+
+            const afficher = matchTexte && matchGuide && matchStatut;
+            tr.style.display = afficher ? '' : 'none';
+            if (afficher) {
+                visibles++;
+            }
+        });
+
+        const ligneAucun = document.getElementById('row-voyages-aucun');
+        if (ligneAucun) {
+            ligneAucun.style.display = (lignes.length > 0 && visibles === 0) ? '' : 'none';
+        }
+
+        const compteur = document.getElementById('compteur-voyages');
+        if (compteur) {
+            compteur.textContent = `${visibles} / ${lignes.length} affiché(s)`;
+        }
     }
-}
+
+    function reinitialiserFiltresVoyages() {
+        const inputTexte = document.getElementById('filtre-voyage-texte');
+        const selectGuide = document.getElementById('filtre-voyage-guide');
+        const selectStatut = document.getElementById('filtre-voyage-statut');
+        if (inputTexte) inputTexte.value = '';
+        if (selectGuide) selectGuide.value = '';
+        if (selectStatut) selectStatut.value = '';
+        filtrerTableVoyages();
+    }
+
+    // Filtre dynamique du tableau Catalogue des circuits
+    function filtrerTableCircuits() {
+        const texte = (document.getElementById('filtre-circuit-texte')?.value || '').trim().toLowerCase();
+        const lieu = (document.getElementById('filtre-circuit-lieu')?.value || '').trim().toLowerCase();
+        const departs = (document.getElementById('filtre-circuit-departs')?.value || '').trim();
+
+        const lignes = document.querySelectorAll('#table-circuits tbody tr.row-circuit');
+        let visibles = 0;
+
+        lignes.forEach((tr) => {
+            const matchTexte = texte === '' || (tr.dataset.texte || '').includes(texte);
+            const matchLieu = lieu === '' || (tr.dataset.lieu || '') === lieu;
+            const matchDeparts = departs === '' || (tr.dataset.departs || '') === departs;
+
+            const afficher = matchTexte && matchLieu && matchDeparts;
+            tr.style.display = afficher ? '' : 'none';
+            if (afficher) {
+                visibles++;
+            }
+        });
+
+        const ligneAucun = document.getElementById('row-circuits-aucun');
+        if (ligneAucun) {
+            ligneAucun.style.display = (lignes.length > 0 && visibles === 0) ? '' : 'none';
+        }
+
+        const compteur = document.getElementById('compteur-circuits');
+        if (compteur) {
+            compteur.textContent = `${visibles} / ${lignes.length} affiché(s)`;
+        }
+    }
+
+    function reinitialiserFiltresCircuits() {
+        const inputTexte = document.getElementById('filtre-circuit-texte');
+        const selectLieu = document.getElementById('filtre-circuit-lieu');
+        const selectDeparts = document.getElementById('filtre-circuit-departs');
+        if (inputTexte) inputTexte.value = '';
+        if (selectLieu) selectLieu.value = '';
+        if (selectDeparts) selectDeparts.value = '';
+        filtrerTableCircuits();
+    }
+
+    // Affiche un aperçu local de l'image choisie avant l'envoi du formulaire
+    function apercuImageCircuit(input) {
+        const wrap = document.getElementById('apercu-circuit-wrap');
+        const img = document.getElementById('apercu-circuit-img');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                wrap.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            img.src = '';
+            wrap.style.display = 'none';
+        }
+    }
 </script>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

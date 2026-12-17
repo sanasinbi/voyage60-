@@ -121,7 +121,7 @@ class UserModel
 
             $this->db->prepare("DELETE FROM avis WHERE id_client = :id")
                 ->execute([':id' => $id]);
-                
+
             $this->db->prepare("DELETE FROM contact_message WHERE id_utilisateur = :id")
                 ->execute([':id' => $id]);
 

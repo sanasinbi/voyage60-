@@ -11,16 +11,16 @@ $activeMenu = $activeMenu ?? 'groupes';
 
         <nav class="dash-nav">
             <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide"
-               class="<?= $activeMenu === 'groupes' ? 'is-active' : '' ?>">
+                class="<?= $activeMenu === 'groupes' ? 'is-active' : '' ?>">
                 Mes groupes
             </a>
             <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=incidents"
-               class="<?= $activeMenu === 'incidents' ? 'is-active' : '' ?>">
+                class="<?= $activeMenu === 'incidents' ? 'is-active' : '' ?>">
                 Incidents
             </a>
             <div class="dash-nav-sep">
                 <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=parametres"
-                   class="<?= $activeMenu === 'parametres' ? 'is-active' : '' ?>">
+                    class="<?= $activeMenu === 'parametres' ? 'is-active' : '' ?>">
                     Paramètres
                 </a>
             </div>

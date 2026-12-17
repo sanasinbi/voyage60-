@@ -6,48 +6,47 @@
 
 class AuthService
 {
-    // id_role (base) => nom du rôle utilisé dans le code
     private const ROLES = [1 => 'client', 2 => 'guide', 3 => 'admin'];
 
     /**
      * Utilisateur connecté, ou null si visiteur.
      * Retourne toujours le même format : ['id', 'prenom', 'nom', 'role'].
      */
-  
+
     public static function currentUser(): ?array
-{
-    // Format standard : $_SESSION['user']
-    if (!empty($_SESSION['user']) && is_array($_SESSION['user'])) {
-        $u = $_SESSION['user'];
-        $id = $u['id'] ?? $u['id_utilisateur'] ?? null;
+    {
+        // Format standard : $_SESSION['user']
+        if (!empty($_SESSION['user']) && is_array($_SESSION['user'])) {
+            $u = $_SESSION['user'];
+            $id = $u['id'] ?? $u['id_utilisateur'] ?? null;
 
-        if ($id !== null && (int) $id > 0) {
-            return [
-                'id'     => (int) $id,
-                'prenom' => (string) ($u['prenom'] ?? ''),
-                'nom'    => (string) ($u['nom'] ?? ''),
-                'role'   => (string) ($u['role'] ?? ''),
-            ];
+            if ($id !== null && (int) $id > 0) {
+                return [
+                    'id'     => (int) $id,
+                    'prenom' => (string) ($u['prenom'] ?? ''),
+                    'nom'    => (string) ($u['nom'] ?? ''),
+                    'role'   => (string) ($u['role'] ?? ''),
+                ];
+            }
         }
-    }
 
-    // Format de la connexion de l'équipe : la ligne de la table utilisateur
-    // dans $_SESSION['client'] (ou ['guide'], ['admin'])
-    foreach (['client', 'guide', 'admin'] as $cle) {
-        $ligne = $_SESSION[$cle] ?? null;
+        // Format de la connexion de l'équipe : la ligne de la table utilisateur
+        // dans $_SESSION['client'] (ou ['guide'], ['admin'])
+        foreach (['client', 'guide', 'admin'] as $cle) {
+            $ligne = $_SESSION[$cle] ?? null;
 
-        if (is_array($ligne) && isset($ligne['id_utilisateur'])) {
-            return [
-                'id'     => (int) $ligne['id_utilisateur'],
-                'prenom' => (string) ($ligne['prenom'] ?? ''),
-                'nom'    => (string) ($ligne['nom'] ?? ''),
-                'role'   => self::ROLES[(int) ($ligne['id_role'] ?? 0)] ?? $cle,
-            ];
+            if (is_array($ligne) && isset($ligne['id_utilisateur'])) {
+                return [
+                    'id'     => (int) $ligne['id_utilisateur'],
+                    'prenom' => (string) ($ligne['prenom'] ?? ''),
+                    'nom'    => (string) ($ligne['nom'] ?? ''),
+                    'role'   => self::ROLES[(int) ($ligne['id_role'] ?? 0)] ?? $cle,
+                ];
+            }
         }
-    }
 
-    return null;
-}
+        return null;
+    }
 
     /**
      * Bloque l'accès si le rôle n'est pas autorisé.

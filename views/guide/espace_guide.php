@@ -3,6 +3,9 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'groupes';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_dashboard.php';
+$voyagesEnCours = $voyagesEnCours ?? [];
+$voyagesAVenir = $voyagesAVenir ?? [];
+$voyagesPasses = $voyagesPasses ?? [];
 ?>
 
 <div class="guide-header-block">
@@ -43,8 +46,8 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                         </p>
                     </div>
                     <a class="voyage-btn btn-encours"
-                       href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=groupe&amp;id=<?= (int) $g['id_groupe'] ?>">
-                        Gérer le voyage 
+                        href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=groupe&amp;id=<?= (int) $g['id_groupe'] ?>">
+                        Gérer le voyage
                     </a>
                 </article>
             <?php endforeach; ?>
@@ -70,7 +73,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                         </p>
                     </div>
                     <a class="voyage-btn"
-                       href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
+                        href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
                         Voir détail circuit
                     </a>
                 </article>
@@ -97,7 +100,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                         </p>
                     </div>
                     <a class="voyage-btn"
-                       href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
+                        href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=circuit&amp;id=<?= (int) $g['id_circuit'] ?>">
                         Voir détail circuit
                     </a>
                 </article>
@@ -106,7 +109,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
     <?php endif; ?>
 </section>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

@@ -3,6 +3,10 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'groupes';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_dashboard.php';
+$participants = $participants ?? [];
+$groupe = $groupe ?? [];
+$appelEnregistre = $appelEnregistre ?? [];
+$dateAppel = $dateAppel ?? '';
 
 $titreCircuit = !empty($groupe['circuit_libelle']) ? $groupe['circuit_libelle'] : $groupe['libelle'];
 $totalParticipants = count($participants);
@@ -20,7 +24,7 @@ foreach ($participants as $p) {
 <div class="top-bar-actions">
     <a class="back-link" href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide">← Retour à mes groupes</a>
     <a class="btn-incident"
-       href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=incident&amp;id_groupe=<?= (int) $groupe['id_groupe'] ?>">
+        href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=incident&amp;id_groupe=<?= (int) $groupe['id_groupe'] ?>">
         Signaler un incident
     </a>
 </div>
@@ -97,10 +101,10 @@ foreach ($participants as $p) {
                             <td>
                                 <label class="toggle-switch">
                                     <input type="checkbox"
-                                           class="check-presence"
-                                           name="statut[<?= $uid ?>]"
-                                           value="present"
-                                           <?= $isPresent ? 'checked' : '' ?>>
+                                        class="check-presence"
+                                        name="statut[<?= $uid ?>]"
+                                        value="present"
+                                        <?= $isPresent ? 'checked' : '' ?>>
                                     <span class="toggle-track"></span>
                                     <span class="toggle-label-text"><?= $isPresent ? 'Présent' : 'Absent' ?></span>
                                 </label>
@@ -132,44 +136,44 @@ foreach ($participants as $p) {
 </form>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const inputFiltre = document.getElementById('filtreParticipant');
-    const lignes = document.querySelectorAll('.ligne-participant');
-    const checks = document.querySelectorAll('.check-presence');
-    const compteur = document.getElementById('compteurPresence');
-    const total = checks.length;
+    document.addEventListener('DOMContentLoaded', () => {
+        const inputFiltre = document.getElementById('filtreParticipant');
+        const lignes = document.querySelectorAll('.ligne-participant');
+        const checks = document.querySelectorAll('.check-presence');
+        const compteur = document.getElementById('compteurPresence');
+        const total = checks.length;
 
-    function majCompteur() {
-        let presents = 0;
-        checks.forEach((chk) => {
-            const label = chk.closest('.toggle-switch')?.querySelector('.toggle-label-text');
-            if (chk.checked) {
-                presents++;
-                if (label) label.textContent = 'Présent';
-            } else {
-                if (label) label.textContent = 'Absent';
-            }
-        });
-        if (compteur) {
-            compteur.textContent = `${presents} / ${total} présents`;
-        }
-    }
-
-    checks.forEach((chk) => chk.addEventListener('change', majCompteur));
-
-    if (inputFiltre) {
-        inputFiltre.addEventListener('input', () => {
-            const q = inputFiltre.value.trim().toLowerCase();
-            lignes.forEach((tr) => {
-                const nom = tr.dataset.nom || '';
-                tr.style.display = nom.includes(q) ? '' : 'none';
+        function majCompteur() {
+            let presents = 0;
+            checks.forEach((chk) => {
+                const label = chk.closest('.toggle-switch')?.querySelector('.toggle-label-text');
+                if (chk.checked) {
+                    presents++;
+                    if (label) label.textContent = 'Présent';
+                } else {
+                    if (label) label.textContent = 'Absent';
+                }
             });
-        });
-    }
-});
+            if (compteur) {
+                compteur.textContent = `${presents} / ${total} présents`;
+            }
+        }
+
+        checks.forEach((chk) => chk.addEventListener('change', majCompteur));
+
+        if (inputFiltre) {
+            inputFiltre.addEventListener('input', () => {
+                const q = inputFiltre.value.trim().toLowerCase();
+                lignes.forEach((tr) => {
+                    const nom = tr.dataset.nom || '';
+                    tr.style.display = nom.includes(q) ? '' : 'none';
+                });
+            });
+        }
+    });
 </script>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

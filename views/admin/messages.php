@@ -4,7 +4,7 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'messages';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
-
+$messages = $messages ?? [];
 $filtreCourant = $filtreStatut ?? 'tous';
 ?>
 
@@ -19,15 +19,15 @@ $filtreCourant = $filtreStatut ?? 'tous';
 
 <div class="filter-bar" role="navigation" aria-label="Filtrer les messages">
     <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=messages&amp;statut=tous"
-       class="filter-link <?= $filtreCourant === 'tous' ? 'active' : '' ?>">
+        class="filter-link <?= $filtreCourant === 'tous' ? 'active' : '' ?>">
         Tous (<?= count($messages) ?>)
     </a>
     <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=messages&amp;statut=non-traites"
-       class="filter-link <?= $filtreCourant === 'non-traites' ? 'active' : '' ?>">
+        class="filter-link <?= $filtreCourant === 'non-traites' ? 'active' : '' ?>">
         Non traités
     </a>
     <a href="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=messages&amp;statut=traites"
-       class="filter-link <?= $filtreCourant === 'traites' ? 'active' : '' ?>">
+        class="filter-link <?= $filtreCourant === 'traites' ? 'active' : '' ?>">
         Traités
     </a>
 </div>
@@ -79,7 +79,7 @@ $filtreCourant = $filtreStatut ?? 'tous';
                             <td><?= $m['id_utilisateur'] !== null ? (int) $m['id_utilisateur'] : '—' ?></td>
                             <td>
                                 <form method="POST"
-                                      action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=messages&amp;statut=<?= urlencode($filtreCourant) ?>">
+                                    action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=messages&amp;statut=<?= urlencode($filtreCourant) ?>">
                                     <input type="hidden" name="id_message" value="<?= (int) $m['id_message'] ?>">
                                     <input type="hidden" name="nouveau_traite" value="<?= $estTraite ? '0' : '1' ?>">
                                     <button type="submit" name="toggle_traite" class="btn-action">
@@ -95,7 +95,7 @@ $filtreCourant = $filtreStatut ?? 'tous';
     </div>
 </div>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

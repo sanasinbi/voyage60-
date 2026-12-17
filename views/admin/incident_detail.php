@@ -4,6 +4,8 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'incidents';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_admin.php';
+$incident = $incident ?? [];
+$statutsAutorises = $statutsAutorises ?? [];
 
 $nomGuide = trim(($incident['guide_prenom'] ?? '') . ' ' . ($incident['guide_nom'] ?? ''));
 $nomCircuit = $incident['circuit_libelle'] ?: $incident['groupe_libelle'];
@@ -68,7 +70,7 @@ $stActuel = $incident['statut_traitement'] ?? 'Signalé';
 
 <!-- Mise à jour du statut + renvoi d'un message au guide -->
 <form class="suivi-card" method="POST"
-      action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=incident-detail&amp;id=<?= (int) $incident['id_incident'] ?>">
+    action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=admin&amp;action=incident-detail&amp;id=<?= (int) $incident['id_incident'] ?>">
     <h2>Traitement &amp; Message au guide</h2>
 
     <div class="form-group">
@@ -85,7 +87,7 @@ $stActuel = $incident['statut_traitement'] ?? 'Signalé';
     <div class="form-group">
         <label for="reponse_admin">Message pour guide</label>
         <textarea id="reponse_admin" name="reponse_admin" class="form-textarea"
-                  placeholder="Ex. : Hôtel contacté, chambre de remplacement confirmée. Merci de prévenir le client."><?= htmlspecialchars((string) ($incident['reponse_admin'] ?? '')) ?></textarea>
+            placeholder="Ex. : Hôtel contacté, chambre de remplacement confirmée. Merci de prévenir le client."><?= htmlspecialchars((string) ($incident['reponse_admin'] ?? '')) ?></textarea>
     </div>
 
     <div class="suivi-actions">
@@ -105,7 +107,7 @@ $stActuel = $incident['statut_traitement'] ?? 'Signalé';
     </div>
 </form>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>

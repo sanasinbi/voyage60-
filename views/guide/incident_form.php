@@ -3,6 +3,17 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/voyage60-';
 $activeMenu = 'incidents';
 require BASE_PATH . '/views/partials/header.php';
 require BASE_PATH . '/views/partials/sidebar_dashboard.php';
+$selectedGroupeId = $selectedGroupeId ?? '';
+$incidentDeclare = $incidentDeclare ?? [];
+$dernierIncidentId = $dernierIncidentId ?? '';
+$portee = $portee ?? [];
+$groupeActuel = $groupeActuel ?? [];
+$groupes = $groupes ?? [];
+$typeIncident = $typeIncident ?? [];
+$typesAutorises = $typesAutorises ?? [];
+$description = $description ?? '';
+$idClientConcerne = $idClientConcerne ?? '';
+$participantsParGroupe = $participantsParGroupe ?? [];
 ?>
 
 <div class="top-bar-actions">
@@ -66,7 +77,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
 </section>
 
 <form class="incident-card" method="POST"
-      action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=incident<?= $selectedGroupeId > 0 ? '&amp;id_groupe=' . $selectedGroupeId : '' ?>">
+    action="<?= htmlspecialchars($baseUrl) ?>/index.php?page=guide&amp;action=incident<?= $selectedGroupeId > 0 ? '&amp;id_groupe=' . $selectedGroupeId : '' ?>">
 
     <!-- Choix du voyage / groupe (pré-sélectionné si venu depuis un voyage, ou modifiable dans la liste) -->
     <div class="form-group">
@@ -79,9 +90,9 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
                 $libCircuit = $g['circuit_libelle'] ?: $g['libelle'];
                 ?>
                 <option value="<?= $gid ?>"
-                        data-circuit="<?= htmlspecialchars($libCircuit) ?>"
-                        data-dates="<?= htmlspecialchars($g['date_debut'] . ' au ' . $g['date_fin']) ?>"
-                        <?= $selectedGroupeId === $gid ? 'selected' : '' ?>>
+                    data-circuit="<?= htmlspecialchars($libCircuit) ?>"
+                    data-dates="<?= htmlspecialchars($g['date_debut'] . ' au ' . $g['date_fin']) ?>"
+                    <?= $selectedGroupeId === $gid ? 'selected' : '' ?>>
                     <?= htmlspecialchars($libCircuit . ' (' . $g['libelle'] . ' — ' . $g['date_debut'] . ' au ' . $g['date_fin'] . ')') ?>
                 </option>
             <?php endforeach; ?>
@@ -118,7 +129,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
             <?php foreach ($typesAutorises as $type): ?>
                 <label class="radio-option">
                     <input type="radio" name="type_incident" value="<?= htmlspecialchars($type) ?>"
-                           <?= $typeIncident === $type ? 'checked' : '' ?>>
+                        <?= $typeIncident === $type ? 'checked' : '' ?>>
                     <?= htmlspecialchars($type) ?>
                 </label>
             <?php endforeach; ?>
@@ -129,7 +140,7 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
     <div class="form-group">
         <label class="field-label" for="description">Description</label>
         <textarea id="description" name="description" class="form-control"
-                  placeholder="Décrivez brièvement ce qu'il s'est passé..." required><?= htmlspecialchars($description) ?></textarea>
+            placeholder="Décrivez brièvement ce qu'il s'est passé..." required><?= htmlspecialchars($description) ?></textarea>
     </div>
 
     <div class="form-actions">
@@ -143,68 +154,68 @@ require BASE_PATH . '/views/partials/sidebar_dashboard.php';
 </form>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    // Participants par groupe fournis par le contrôleur PHP
-    const participantsParGroupe = <?= json_encode($participantsParGroupe, JSON_UNESCAPED_UNICODE) ?>;
-    const clientPreselectionne = <?= $idClientConcerne ? (int) $idClientConcerne : 'null' ?>;
+    document.addEventListener('DOMContentLoaded', () => {
+        // Participants par groupe fournis par le contrôleur PHP
+        const participantsParGroupe = <?= json_encode($participantsParGroupe, JSON_UNESCAPED_UNICODE) ?>;
+        const clientPreselectionne = <?= $idClientConcerne ? (int) $idClientConcerne : 'null' ?>;
 
-    const selectGroupe = document.getElementById('id_groupe');
-    const selectParticipant = document.getElementById('id_client_concerne');
-    const blocParticipant = document.getElementById('blocParticipantIndividuel');
-    const radiosPortee = document.querySelectorAll('input[name="portee"]');
-    const rappelCircuit = document.getElementById('rappelCircuit');
-    const rappelDates = document.getElementById('rappelDates');
+        const selectGroupe = document.getElementById('id_groupe');
+        const selectParticipant = document.getElementById('id_client_concerne');
+        const blocParticipant = document.getElementById('blocParticipantIndividuel');
+        const radiosPortee = document.querySelectorAll('input[name="portee"]');
+        const rappelCircuit = document.getElementById('rappelCircuit');
+        const rappelDates = document.getElementById('rappelDates');
 
-    function getPorteeActive() {
-        const checked = document.querySelector('input[name="portee"]:checked');
-        return checked ? checked.value : 'collectif';
-    }
-
-    function mettreAJourRappelEtParticipants() {
-        const gid = selectGroupe.value;
-        const optionChoisie = selectGroupe.options[selectGroupe.selectedIndex];
-
-        if (gid && optionChoisie && optionChoisie.dataset.circuit) {
-            rappelCircuit.textContent = optionChoisie.dataset.circuit;
-            rappelDates.textContent = optionChoisie.dataset.dates || '—';
-        } else {
-            rappelCircuit.textContent = 'À sélectionner';
-            rappelDates.textContent = '—';
+        function getPorteeActive() {
+            const checked = document.querySelector('input[name="portee"]:checked');
+            return checked ? checked.value : 'collectif';
         }
 
-        // Recharge la liste déroulante des participants selon le groupe choisi
-        selectParticipant.innerHTML = '<option value="">-- Choisir un participant --</option>';
-        const liste = (gid && participantsParGroupe[gid]) ? participantsParGroupe[gid] : [];
+        function mettreAJourRappelEtParticipants() {
+            const gid = selectGroupe.value;
+            const optionChoisie = selectGroupe.options[selectGroupe.selectedIndex];
 
-        liste.forEach((p) => {
-            const opt = document.createElement('option');
-            opt.value = String(p.id_utilisateur);
-            opt.textContent = p.tel ? `${p.nom_complet} (${p.tel})` : p.nom_complet;
-            if (clientPreselectionne && Number(p.id_utilisateur) === Number(clientPreselectionne)) {
-                opt.selected = true;
+            if (gid && optionChoisie && optionChoisie.dataset.circuit) {
+                rappelCircuit.textContent = optionChoisie.dataset.circuit;
+                rappelDates.textContent = optionChoisie.dataset.dates || '—';
+            } else {
+                rappelCircuit.textContent = 'À sélectionner';
+                rappelDates.textContent = '—';
             }
-            selectParticipant.appendChild(opt);
-        });
-    }
 
-    function basculerPortee() {
-        const estIndividuel = getPorteeActive() === 'individuel';
-        blocParticipant.style.display = estIndividuel ? '' : 'none';
-        selectParticipant.required = estIndividuel;
-        if (!estIndividuel) {
-            selectParticipant.value = '';
+            // Recharge la liste déroulante des participants selon le groupe choisi
+            selectParticipant.innerHTML = '<option value="">-- Choisir un participant --</option>';
+            const liste = (gid && participantsParGroupe[gid]) ? participantsParGroupe[gid] : [];
+
+            liste.forEach((p) => {
+                const opt = document.createElement('option');
+                opt.value = String(p.id_utilisateur);
+                opt.textContent = p.tel ? `${p.nom_complet} (${p.tel})` : p.nom_complet;
+                if (clientPreselectionne && Number(p.id_utilisateur) === Number(clientPreselectionne)) {
+                    opt.selected = true;
+                }
+                selectParticipant.appendChild(opt);
+            });
         }
-    }
 
-    selectGroupe.addEventListener('change', mettreAJourRappelEtParticipants);
-    radiosPortee.forEach((r) => r.addEventListener('change', basculerPortee));
+        function basculerPortee() {
+            const estIndividuel = getPorteeActive() === 'individuel';
+            blocParticipant.style.display = estIndividuel ? '' : 'none';
+            selectParticipant.required = estIndividuel;
+            if (!estIndividuel) {
+                selectParticipant.value = '';
+            }
+        }
 
-    mettreAJourRappelEtParticipants();
-    basculerPortee();
-});
+        selectGroupe.addEventListener('change', mettreAJourRappelEtParticipants);
+        radiosPortee.forEach((r) => r.addEventListener('change', basculerPortee));
+
+        mettreAJourRappelEtParticipants();
+        basculerPortee();
+    });
 </script>
 
-        </main>
-    </div>
+</main>
+</div>
 
 <?php require BASE_PATH . '/views/partials/footer.php'; ?>
