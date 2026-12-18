@@ -1,3 +1,12 @@
+<?php
+$redirectParam = '';
+if (!empty($_GET['redirect']) && is_string($_GET['redirect'])) {
+    $redirectParam = '&redirect=' . rawurlencode($_GET['redirect']);
+} elseif (!empty($_SESSION['redirect_after_login']) && is_string($_SESSION['redirect_after_login'])) {
+    $redirectParam = '&redirect=' . rawurlencode($_SESSION['redirect_after_login']);
+}
+?>
+
 <div class="auth-page">
     <h1>Inscription</h1>
 
@@ -6,7 +15,7 @@
             <p class="form-error" role="alert"><?= htmlspecialchars($erreur) ?></p>
         <?php endif; ?>
 
-        <form action="index.php?page=register" method="POST" class="form-grid">
+        <form action="index.php?page=register<?= htmlspecialchars($redirectParam) ?>" method="POST" class="form-grid">
 
             <div class="field">
                 <label for="nom">Nom</label>
@@ -65,6 +74,6 @@
             </div>
         </form>
 
-        <p class="form-link">Déjà un compte ? <a href="index.php?page=login">Se connecter</a></p>
+        <p class="form-link">Déjà un compte ? <a href="index.php?page=login<?= htmlspecialchars($redirectParam) ?>">Se connecter</a></p>
     </div>
 </div>

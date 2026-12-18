@@ -20,6 +20,11 @@ $descriptionsPaiement = [
     ReservationModel::MOYEN_CHEQUE   => 'Notre équipe vous indique où l’adresser.',
 ];
 
+$urlRetourCircuit = !empty($circuit['id'])
+    ? BASE_URL . '/index.php?page=circuit&id=' . (int) $circuit['id'] . '#reservation'
+    : BASE_URL . '/index.php?page=catalogue';
+$redirectParam = '&redirect=' . rawurlencode($urlRetourCircuit);
+
 require BASE_PATH . '/views/partials/header.php';
 ?>
 
@@ -123,8 +128,8 @@ require BASE_PATH . '/views/partials/header.php';
                         <!-- Visiteur non connecté -->
                         <div class="connexion-requise">
                             <p>Pour réserver, connectez-vous ou créez votre compte.</p>
-                            <a class="btn" href="<?= BASE_URL ?>/index.php?page=login">Se connecter</a>
-                            <a class="btn-reserver" href="<?= BASE_URL ?>/index.php?page=register">Créer mon compte</a>
+                            <a class="btn" href="<?= BASE_URL ?>/index.php?page=login<?= htmlspecialchars($redirectParam) ?>">Se connecter</a>
+                            <a class="btn-reserver" href="<?= BASE_URL ?>/index.php?page=register<?= htmlspecialchars($redirectParam) ?>">Créer mon compte</a>
                         </div>
 
                     <?php elseif (!$peutReserver): ?>

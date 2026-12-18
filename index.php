@@ -16,6 +16,28 @@ define('BASE_PATH', __DIR__);
 // BASE_URL : chemin WEB du projet, ex : /voyage60- (pour les liens HTML)
 define('BASE_URL', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
 
+/**
+ * Vérifie qu'une URL de redirection reste interne au site (anti open-redirect).
+ */
+function voyage60_url_interne_valide(?string $url): bool
+{
+    if (!is_string($url) || $url === '') {
+        return false;
+    }
+    if (str_contains($url, "\r") || str_contains($url, "\n")) {
+        return false;
+    }
+    // Bloque les URLs absolues (http://, https://) et protocol-relative (//)
+    if (preg_match('#^(?:[a-z][a-z0-9+.-]*:|//)#i', $url)) {
+        return false;
+    }
+
+    $base = BASE_URL !== '' ? BASE_URL : '';
+    return ($base !== '' && str_starts_with($url, $base . '/index.php'))
+        || str_starts_with($url, '/index.php')
+        || str_starts_with($url, 'index.php');
+}
+
 // Détermine la méthode à appeler dans GuideController selon l'action demandée
 $guideMethod = match ($_GET['action'] ?? 'espace') {
     'groupe'            => 'groupe',
@@ -35,10 +57,9 @@ $adminMethod = match ($_GET['action'] ?? 'dashboard') {
     'guides'          => 'guides',
     'circuits'        => 'circuits',
     'parametres'      => 'parametres',
-    'messages'      => 'messages',
+    'messages'        => 'messages',
     default           => 'dashboard',
 };
-
 
 // Table des routes : 'page dans l'URL' => [Contrôleur, méthode]
 // Seules les pages listées ici sont accessibles.
