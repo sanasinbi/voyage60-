@@ -23,7 +23,10 @@
    Adapter les identifiants dans `config/db.php` si besoin.
 4. Créer la base de données : ouvrir http://localhost/phpmyadmin,
    créer une base `voyage60` (utf8mb4_general_ci), puis importer `assets/jeu/voyage60.sql`.
-5. Ouvrir http://localhost/voyage60-/
+
+5. ajouter le fichier vendor dans `assets/phpMailer`.
+
+6. Ouvrir http://localhost/voyage60-/
 
 ## Structure
 - `config/` : configuration et connexion à la base de données (PDO)
@@ -55,6 +58,10 @@
 - Le fichier .gitkeep est nécessaire car Git ne sauvegarde pas les dossiers vides : sans lui, uploads/justificatifs/ n'apparaîtrait pas sur GitHub.
 ## 
 - .gitignore, pour ne jamais publier vos identifiants ni les justificatifs clients (données personnelles) :
+
+## 
+- on a ajouter le fichier looping pour MCD et UML dans le dossiers `assets/looping`
+
 
 ##  Fonctionnalités clés par profil
 
