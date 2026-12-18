@@ -54,10 +54,11 @@ class ReservationModel
     }
 
     /** Le client a-t-il déjà une réservation (non annulée) sur ce groupe ? */
+
     public function existeReservation(int $idGroupe, int $idUtilisateur): bool
     {
         $sql = "SELECT COUNT(*) FROM reservation
-                WHERE id_groupe = :g AND id_utilisateur = :u AND statut_reservation <> :annulee";
+                WHERE id_groupe = :g AND id_utilisateur = :u AND statut_reservation NOT IN (:annulee, 'Refusée')";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':g' => $idGroupe, ':u' => $idUtilisateur, ':annulee' => self::STATUT_ANNULEE]);
         return (int) $stmt->fetchColumn() > 0;
@@ -71,9 +72,14 @@ class ReservationModel
      * $paye = false -> paiement « À régler », sans date (virement, chèque)
      * Retourne l'id de la réservation.
      */
-    public function creerAvecPaiement(int $idGroupe, int $idUtilisateur, string $justificatif,
-                                      float $montant, string $moyen, bool $paye): int
-    {
+    public function creerAvecPaiement(
+        int $idGroupe,
+        int $idUtilisateur,
+        string $justificatif,
+        float $montant,
+        string $moyen,
+        bool $paye
+    ): int {
         $this->db->beginTransaction();
         try {
             // 1. La réservation

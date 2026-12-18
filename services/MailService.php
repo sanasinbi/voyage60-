@@ -1,8 +1,9 @@
 <?php
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once BASE_PATH . '/vendor/autoload.php';
+require_once BASE_PATH . '/assets/phpMailer/vendor/autoload.php';
 
 class MailService
 {
@@ -61,7 +62,6 @@ HTML;
 
             $mail->send();
             return true;
-
         } catch (Exception $e) {
             error_log('Erreur MailService : ' . $mail->ErrorInfo);
             return false;

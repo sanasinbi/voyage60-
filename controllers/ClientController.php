@@ -12,8 +12,8 @@ require_once BASE_PATH . '/models/UserModel.php';
 class ClientController
 {
     // Longueur minimale du nouveau mot de passe
-    private const MDP_MIN = 8;
 
+    private const MDP_MIN = 8;
     // Section du formulaire => ancre de la page (pour revenir au bon endroit)
     private const ANCRES = ['infos' => 'infos', 'mdp' => 'mot-de-passe', 'suppression' => 'suppression'];
 
@@ -34,13 +34,12 @@ class ClientController
             exit('Cet espace est réservé aux clients.');
         }
 
-        $id = (int) ($user['id'] ?? 0);
+        $id = (int) ($user['id'] ?? $user['id_utilisateur'] ?? 0);
         if ($id <= 0) {
             http_response_code(403);
             exit('Session incomplète : reconnectez-vous.');
         }
         return $id;
-        $id = (int) ($user['id'] ?? $user['id_utilisateur'] ?? 0);
     }
 
     /** Mémorise un message (et les valeurs saisies) puis revient sur le profil, à la bonne section. */
@@ -118,8 +117,13 @@ class ClientController
         $naissance = trim((string) ($_POST['date_naissance'] ?? ''));
 
         // En cas d'erreur, on réaffiche ce que la personne a saisi
-        $old = ['nom' => $nom, 'prenom' => $prenom, 'email' => $email,
-                'tel' => $tel, 'date_naissance' => $naissance];
+        $old = [
+            'nom' => $nom,
+            'prenom' => $prenom,
+            'email' => $email,
+            'tel' => $tel,
+            'date_naissance' => $naissance
+        ];
 
         // ---- Vérifications ----
         $erreurs = [];
@@ -139,8 +143,8 @@ class ClientController
         if ($naissance !== '') {
             $date = DateTime::createFromFormat('!Y-m-d', $naissance);
             $valide = $date && $date->format('Y-m-d') === $naissance
-                      && $date <= new DateTime('today')
-                      && $date >= new DateTime('1900-01-01');
+                && $date <= new DateTime('today')
+                && $date >= new DateTime('1900-01-01');
             if (!$valide) {
                 $erreurs[] = 'La date de naissance n’est pas valide.';
             }
@@ -176,7 +180,7 @@ class ClientController
             $_SESSION['user']['prenom'] = $prenom;
             $_SESSION['user']['nom']    = $nom;
         }
-        foreach (['client', 'guide', 'admin'] as $cle) {   // ancien format de session
+        foreach (['client', 'guide', 'admin'] as $cle) {
             if (isset($_SESSION[$cle]) && is_array($_SESSION[$cle])) {
                 $_SESSION[$cle]['prenom'] = $prenom;
                 $_SESSION[$cle]['nom']    = $nom;
@@ -222,7 +226,7 @@ class ClientController
             $this->retour('mdp', 'erreur', 'Une erreur est survenue. Merci de réessayer.');
         }
 
-        session_regenerate_id(true);   // nouvel identifiant de session après un changement sensible
+        session_regenerate_id(true);
         $this->retour('mdp', 'succes', 'Votre mot de passe a bien été modifié.');
     }
 
@@ -246,8 +250,11 @@ class ClientController
                 $this->retour('suppression', 'erreur', 'Mot de passe incorrect.');
             }
             if ($model->aReservationsAVenir($id)) {
-                $this->retour('suppression', 'erreur',
-                    'Vous avez encore une réservation à venir. Annulez-la d’abord depuis « Mes réservations ».');
+                $this->retour(
+                    'suppression',
+                    'erreur',
+                    'Vous avez encore une réservation à venir. Annulez-la d’abord depuis « Mes réservations ».'
+                );
             }
 
             $fichiers = $model->supprimerCompte($id);

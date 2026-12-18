@@ -5,6 +5,11 @@
 //             $categories, $avis, $avisExemple
 // ============================================================
 require BASE_PATH . '/views/partials/header.php';
+$heroImage = $heroImage ?? [];
+$categories = $categories ?? [];
+$lieux = $lieux ?? [];
+$moisListe = $moisListe ?? [];
+$avis = $avis ?? [];
 ?>
 
 <!-- ============ 1. HERO : image entière, jamais coupée ============ -->
