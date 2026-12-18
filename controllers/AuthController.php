@@ -18,9 +18,10 @@ class AuthController
     }
 
     // index.php?page=register : GET = formulaire, POST = création du compte
-    // index.php?page=register : GET = formulaire, POST = création du compte
     public function register(): void
     {
+        $this->memoriserRedirectDepuisQuery();
+
         $erreur = null;
         $old = []; // pour remettre les valeurs dans le formulaire en cas d'erreur
 
@@ -47,10 +48,10 @@ class AuthController
                 $erreur = "Renseignez le nom ET le téléphone du contact d'urgence.";
             } else {
                 $id = null;
+                $client = new Client($this->bdd);
 
                 // 1. Création du compte (email_verified = 0 par défaut)
                 try {
-                    $client = new Client($this->bdd);
                     $client->ajouterClient(
                         $nom,
                         $prenom,
@@ -80,7 +81,8 @@ class AuthController
                     }
 
                     if ($envoye) {
-                        header('Location: ' . BASE_URL . '/index.php?page=login&inscrit=1');
+                        $redirectQuery = $this->queryRedirectActuel();
+                        header('Location: ' . BASE_URL . '/index.php?page=login&inscrit=1' . $redirectQuery);
                         exit;
                     }
 
@@ -101,6 +103,8 @@ class AuthController
     // index.php?page=login : GET = formulaire, POST = connexion
     public function login(): void
     {
+        $this->memoriserRedirectDepuisQuery();
+
         $erreur = null;
         $info   = null;
 
@@ -144,6 +148,15 @@ class AuthController
                     }
 
                     $this->ouvrirSession($user, $nomRole);
+
+                    $redirect = $_SESSION['redirect_after_login'] ?? null;
+                    unset($_SESSION['redirect_after_login']);
+
+                    if ($nomRole === 'client' && is_string($redirect) && voyage60_url_interne_valide($redirect)) {
+                        header('Location: ' . $redirect);
+                        exit;
+                    }
+
                     header('Location: ' . BASE_URL . '/index.php?page=' . $pageApres[$nomRole]);
                     exit;
                 }
@@ -161,7 +174,7 @@ class AuthController
         ]);
     }
 
-    // index.php?page=verify-email&token=... : le clic sur « Activer mon compte »
+    // index.php?page=verify-email&token=...
     public function verifyEmail(): void
     {
         $id = $this->lireToken($_GET['token'] ?? '');
@@ -183,6 +196,23 @@ class AuthController
         header('Location: ' . BASE_URL . '/index.php?page=accueil');
         exit;
     }
+    //reviens vers la page de redirection avant la connexion
+    private function memoriserRedirectDepuisQuery(): void
+    {
+        $candidate = $_GET['redirect'] ?? null;
+        if (is_string($candidate) && voyage60_url_interne_valide($candidate)) {
+            $_SESSION['redirect_after_login'] = $candidate;
+        }
+    }
+
+    private function queryRedirectActuel(): string
+    {
+        $redirect = $_SESSION['redirect_after_login'] ?? null;
+        if (is_string($redirect) && voyage60_url_interne_valide($redirect)) {
+            return '&redirect=' . rawurlencode($redirect);
+        }
+        return '';
+    }
 
     // Écrit la session dans les 2 formats utilisés par le groupe
     private function ouvrirSession(array $user, string $role): void
@@ -190,7 +220,6 @@ class AuthController
         session_regenerate_id(true); // nouvel identifiant de session (sécurité)
 
         // Format lu par AuthService::currentUser() et requireRole()
-
         $_SESSION['user'] = [
             'id'             => (int) $user['id_utilisateur'],
             'id_utilisateur' => (int) $user['id_utilisateur'],

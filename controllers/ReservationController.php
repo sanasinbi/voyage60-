@@ -49,6 +49,21 @@ class ReservationController
         return number_format($montant, 0, ',', ' ') . ' €';
     }
 
+    /** Mémorise en session une URL interne sûre pour revenir après connexion. */
+    private function memoriserRedirectApresLogin(string $url): void
+    {
+        if (function_exists('voyage60_url_interne_valide')) {
+            if (voyage60_url_interne_valide($url)) {
+                $_SESSION['redirect_after_login'] = $url;
+            }
+            return;
+        }
+
+        if ($url !== '' && !preg_match('#^(?:[a-z][a-z0-9+.-]*:|//)#i', $url)) {
+            $_SESSION['redirect_after_login'] = $url;
+        }
+    }
+
     /**
      * Retourne l'id du client connecté.
      * Visiteur -> page de connexion ; autre rôle -> erreur 403.
@@ -58,6 +73,7 @@ class ReservationController
         $user = AuthService::currentUser();
 
         if ($user === null) {
+            $this->memoriserRedirectApresLogin(BASE_URL . '/index.php?page=espace-client');
             $_SESSION['flash'] = ['type' => 'erreur', 'message' => 'Connectez-vous pour accéder à vos réservations.'];
             header('Location: ' . BASE_URL . '/index.php?page=login');
             exit;
@@ -134,6 +150,11 @@ class ReservationController
         // 1. L'utilisateur doit être un client connecté
         $user = AuthService::currentUser();
         if ($user === null) {
+            $retourCircuit = $idCircuit > 0
+                ? BASE_URL . '/index.php?page=circuit&id=' . $idCircuit . '#reservation'
+                : BASE_URL . '/index.php?page=catalogue';
+            $this->memoriserRedirectApresLogin($retourCircuit);
+
             $_SESSION['flash'] = ['type' => 'erreur', 'message' => 'Connectez-vous pour réserver.'];
             header('Location: ' . BASE_URL . '/index.php?page=login');
             exit;
@@ -214,8 +235,7 @@ class ReservationController
 
         if ($paye) {
             $message = 'Votre réservation est enregistrée et votre paiement de ' . $prix . ' par carte bancaire est accepté'
-                . (ReservationModel::PAIEMENT_SIMULE ? ' 
-                ' : '')
+                . (ReservationModel::PAIEMENT_SIMULE ? ' ' : '')
                 . '. Elle reste « En attente » jusqu’à la vérification de votre justificatif.';
         } else {
             $message = 'Votre réservation est enregistrée. Il vous reste ' . $prix . ' à régler par '

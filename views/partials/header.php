@@ -57,7 +57,7 @@ is_file($racine . $fichier) ? '?v=' . filemtime($racine . $fichier) : '';
             <!-- Logo : retour à l'accueil -->
             <a href="<?= htmlspecialchars($baseUrl) ?>/index.php" class="brand-logo"
                 aria-label="Agence60+, retour à l'accueil">
-                <span class="brand-nom">Agence60+</span>
+                <span class="brand-nom">Voyage60+</span>
             </a>
 
             <!-- Menu principal -->
